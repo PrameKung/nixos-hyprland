@@ -1,0 +1,21 @@
+# Nix build outputs
+result
+result-*
+
+# direnv cache
+.direnv/
+
+# Local environment and secret files
+.env
+.env.*
+!.env.example
+
+# Editor temporary files
+*.swp
+*.swo
+*~
+.idea/
+
+# Operating system metadata
+.DS_Store
+Thumbs.db
