@@ -4,9 +4,14 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+
+    helium = {
+      url = "github:oxcl/nix-flake-helium-browser";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { nixpkgs, unstable, ... }:
+  outputs = { helium, nixpkgs, unstable, ... }:
     let
       system = "x86_64-linux";
     in
@@ -15,6 +20,7 @@
         inherit system;
 
         specialArgs = {
+          heliumPackage = helium.packages.${system}.default;
           unstable = unstable.legacyPackages.${system};
         };
 
