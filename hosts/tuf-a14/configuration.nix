@@ -78,6 +78,10 @@ in
     ../../modules/system/nix.nix
 
     ../../modules/desktop/hyprland.nix
+    ../../modules/desktop/uwsm.nix
+    ../../modules/desktop/ly.nix
+
+    ../../modules/hardware/asus.nix
 
     ../../modules/dev/git.nix
     ../../modules/dev/neovim.nix
