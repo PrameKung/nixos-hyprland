@@ -27,6 +27,8 @@ let
       zathura
       imv
       mpv
+      vesktop
+      mission-center
     ];
 
     clipboardScreenshots = with pkgs; [
