@@ -80,6 +80,7 @@ in
     ../../modules/desktop/hyprland.nix
     ../../modules/desktop/uwsm.nix
     ../../modules/desktop/ly.nix
+    ../../modules/desktop/fonts.nix
 
     ../../modules/hardware/asus.nix
 
