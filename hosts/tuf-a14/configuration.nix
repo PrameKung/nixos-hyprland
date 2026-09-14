@@ -85,6 +85,7 @@ in
     ../../modules/desktop/fonts.nix
 
     ../../modules/hardware/asus.nix
+    ../../modules/hardware/nvidia-offload.nix
 
     ../../modules/dev/git.nix
     ../../modules/dev/neovim.nix
@@ -96,6 +97,13 @@ in
   ];
 
   networking.hostName = "luna";
+
+  # lspci reports AMD at 66:00.0 and NVIDIA at 01:00.0. NixOS PRIME bus IDs
+  # use decimal values, so hexadecimal 66 becomes decimal 102.
+  hardware.nvidia.prime = {
+    amdgpuBusId = "PCI:102@0:0:0";
+    nvidiaBusId = "PCI:1@0:0:0";
+  };
 
   environment.systemPackages =
     packageSets.desktopSession
