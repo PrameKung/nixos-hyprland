@@ -83,6 +83,7 @@ in
     ../../modules/desktop/uwsm.nix
     ../../modules/desktop/ly.nix
     ../../modules/desktop/fonts.nix
+    ../../modules/desktop/bluetooth.nix
 
     ../../modules/hardware/asus.nix
     ../../modules/hardware/nvidia-offload.nix
