@@ -53,13 +53,19 @@ let
       gh
       git
       lazygit
-      uv
+    ];
+
+    pythonDevTools = with pkgs; [
       python3
+      uv
+    ];
+
+    nodeDevTools = with pkgs; [
       nodejs
       bun
     ];
 
-    goBackend = with pkgs; [
+    goDevTools = with pkgs; [
       go
       gopls
       delve
@@ -124,7 +130,9 @@ in
     ++ packageSets.clipboardScreenshots
     ++ packageSets.neovimRuntime
     ++ packageSets.devTools
-    ++ packageSets.goBackend
+    ++ packageSets.pythonDevTools
+    ++ packageSets.nodeDevTools
+    ++ packageSets.goDevTools
     ++ packageSets.virtualisation
     ++ packageSets.devApplications;
 
