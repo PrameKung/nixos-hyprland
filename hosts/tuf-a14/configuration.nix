@@ -84,6 +84,7 @@ in
     ../../modules/desktop/ly.nix
     ../../modules/desktop/fonts.nix
     ../../modules/desktop/bluetooth.nix
+    ../../modules/desktop/removable-media.nix
 
     ../../modules/hardware/asus.nix
     ../../modules/hardware/laptop-power.nix
