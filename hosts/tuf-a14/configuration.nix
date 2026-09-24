@@ -83,6 +83,7 @@ in
     ../../modules/desktop/hyprland.nix
     ../../modules/desktop/uwsm.nix
     ../../modules/desktop/ly.nix
+    ../../modules/desktop/secret-storage.nix
     ../../modules/desktop/fonts.nix
     ../../modules/desktop/bluetooth.nix
     ../../modules/desktop/removable-media.nix
