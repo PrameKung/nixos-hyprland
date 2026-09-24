@@ -86,6 +86,7 @@ in
     ../../modules/desktop/bluetooth.nix
 
     ../../modules/hardware/asus.nix
+    ../../modules/hardware/laptop-power.nix
     ../../modules/hardware/nvidia-offload.nix
 
     ../../modules/dev/git.nix
