@@ -75,6 +75,7 @@ in
     ./hardware-configuration.nix
 
     ../../modules/system/boot.nix
+    ../../modules/system/firmware.nix
     ../../modules/system/locale.nix
     ../../modules/system/networking.nix
     ../../modules/system/nix.nix
