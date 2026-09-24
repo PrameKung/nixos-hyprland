@@ -59,6 +59,13 @@ let
       bun
     ];
 
+    goBackend = with pkgs; [
+      go
+      gopls
+      delve
+      golangci-lint
+    ];
+
     virtualisation = with pkgs; [
       docker-compose
       docker-buildx
@@ -117,6 +124,7 @@ in
     ++ packageSets.clipboardScreenshots
     ++ packageSets.neovimRuntime
     ++ packageSets.devTools
+    ++ packageSets.goBackend
     ++ packageSets.virtualisation
     ++ packageSets.devApplications;
 
