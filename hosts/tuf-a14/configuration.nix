@@ -50,6 +50,7 @@ let
     ];
 
     devTools = with pkgs; [
+      bubblewrap
       gh
       git
       lazygit
@@ -138,8 +139,6 @@ in
 
   # Quickshell's lock screen authenticates through PamContext using this name.
   security.pam.services.quickshell = { };
-
-  users.users.pramekung.extraGroups = [ "docker" ];
 
   # Keep this at the version used for the first installation of this host.
   system.stateVersion = "26.05";
