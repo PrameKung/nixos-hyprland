@@ -110,12 +110,15 @@ in
     ../../modules/dev/neovim.nix
 
     ../../modules/virtualisation/docker.nix
+    ../../modules/virtualisation/virtualbox.nix
 
     ../../users/pramekung/default.nix
     ../../users/pramekung/shell.nix
   ];
 
   networking.hostName = "luna";
+
+  users.users.pramekung.extraGroups = [ "vboxusers" ];
 
   # lspci reports AMD at 66:00.0 and NVIDIA at 01:00.0. NixOS PRIME bus IDs
   # use decimal values, so hexadecimal 66 becomes decimal 102.
