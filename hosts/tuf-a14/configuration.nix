@@ -95,6 +95,7 @@ in
     ../../modules/system/nix.nix
 
     ../../modules/desktop/hyprland.nix
+    ../../modules/desktop/hyprland-scroll-overview.nix
     ../../modules/desktop/uwsm.nix
     ../../modules/desktop/ly.nix
     ../../modules/desktop/secret-storage.nix
