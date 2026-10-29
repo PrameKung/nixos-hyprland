@@ -5,15 +5,15 @@ end)
 hl.config({
   plugin = {
     scrolloverview = {
-      gesture_distance = 300,
-      scale = 0.5,
-      workspace_gap = 100,
-      layout = "vertical",
-      wallpaper = 2,
-      blur = true,
+      gesture_distance = 300,   -- how far is the "max" for the gesture
+      scale = 0.7,              -- preferred overview scale
+      workspace_gap = 24,
+      layout = "vertical",      -- vertical, horizontal, or auto (per-monitor orientation)
+      wallpaper = 0,            -- 0: global only, 1: per-workspace only, 2: both
+      blur = false,              -- blur only the main overview wallpaper
 
       shadow = {
-        enabled = true,
+        enabled = false,
         range = 50,
       },
     },
