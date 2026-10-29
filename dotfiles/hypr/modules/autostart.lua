@@ -1,5 +1,4 @@
 hl.on("hyprland.start", function()
-  hl.exec_cmd("hyprctl plugin load /etc/hyprland/plugins/scrolloverview.so")
   hl.exec_cmd("hyprctl setcursor Windows-11-Concept-Light 24")
   hl.exec_cmd("uwsm app -s b -- wl-paste --type text --watch cliphist store")
   hl.exec_cmd("uwsm app -s b -- wl-paste --type image --watch cliphist store")

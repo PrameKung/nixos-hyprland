@@ -68,8 +68,3 @@ hl.bind("switch:on:Lid Switch", hl.dsp.exec_cmd("qs ipc call lock lock"), {
 
 hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
-
--- Toggle ScrollOverview.
-hl.bind(mod .. " + G", function()
-  hl.plugin.scrolloverview.overview("toggle")
-end)
