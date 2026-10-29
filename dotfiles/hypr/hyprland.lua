@@ -1,0 +1,5 @@
+require("modules.settings")
+require("modules.monitors")
+require("modules.animations")
+require("modules.binds")
+require("modules.autostart")

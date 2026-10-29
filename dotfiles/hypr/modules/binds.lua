@@ -1,0 +1,75 @@
+local mod = "SUPER"
+
+hl.bind(mod .. " + RETURN", hl.dsp.exec_cmd("kitty"))
+hl.bind(mod .. " + D", hl.dsp.exec_cmd("qs ipc call launcher toggle"))
+hl.bind(mod .. " + E", hl.dsp.exec_cmd("uwsm app -- org.gnome.Nautilus.desktop"))
+hl.bind(mod .. " + Q", hl.dsp.window.close())
+hl.bind(mod .. " + F", hl.dsp.window.fullscreen({ action = "toggle" }))
+hl.bind(mod .. " + L", hl.dsp.exec_cmd("qs ipc call lock lock"))
+hl.bind(mod .. " + V", hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mod .. " + P", hl.dsp.window.pseudo({ action = "toggle" }))
+hl.bind(mod .. " + SHIFT + E", hl.dsp.exec_cmd("qs ipc call powerMenu toggle"))
+
+-- temporary bind
+hl.bind(mod .. " + R", hl.dsp.exec_cmd("qs kill & qs -d"))
+hl.bind(mod .. "+ SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"))
+
+for workspace = 1, 5 do
+  hl.bind(mod .. " + " .. workspace, hl.dsp.focus({ workspace = workspace }))
+  hl.bind(mod .. " + SHIFT + " .. workspace, hl.dsp.window.move({ workspace = workspace }))
+end
+
+local move_directions = {
+  LEFT = "l",
+  RIGHT = "r",
+  UP = "u",
+  DOWN = "d",
+}
+
+for key, direction in pairs(move_directions) do
+  hl.bind(mod .. " + " .. key, hl.dsp.window.move({ direction = direction }))
+end
+
+hl.bind(mod .. " + SHIFT + LEFT", hl.dsp.focus({ workspace = "e-1" }))
+hl.bind(mod .. " + SHIFT + RIGHT", hl.dsp.focus({ workspace = "e+1" }))
+
+hl.gesture({
+  fingers = 3,
+  direction = "horizontal",
+  action = "workspace",
+})
+
+hl.bind("Print", hl.dsp.exec_cmd("hyprshot -m region --freeze"))
+hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd("hyprshot -m region --freeze"))
+
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 && wpctl set-volume --limit 1.0 @DEFAULT_AUDIO_SINK@ 2%+"), {
+  locked = true,
+  repeating = true,
+})
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 && wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"), {
+  locked = true,
+  repeating = true,
+})
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), {
+  locked = true,
+  repeating = true,
+})
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl --device amdgpu_bl2 set 5%+ && qs ipc call brightness refresh"), {
+  locked = true,
+  repeating = true,
+})
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl --device amdgpu_bl2 set 5%- && qs ipc call brightness refresh"), {
+  locked = true,
+  repeating = true,
+})
+hl.bind("switch:on:Lid Switch", hl.dsp.exec_cmd("qs ipc call lock lock"), {
+  locked = true,
+})
+
+hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
+hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+
+-- Toggle ScrollOverview.
+hl.bind(mod .. " + G", function()
+  hl.plugin.scrolloverview.overview("toggle")
+end)
