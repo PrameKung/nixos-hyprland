@@ -5,6 +5,8 @@ Folder scaffold for the Island feature. No runtime components are wired into
 
 ```text
 island/
+├── Settings.qml   # In-memory preferences and defaults
+├── qmldir         # Settings singleton registration
 ├── components/    # Shared content primitives: labels, buttons, tiles, inputs
 ├── presets/       # Clock, workspace, notification, volume, search, power, wallpaper
 ├── styles/        # Pill, notch, and full-width top-bar surfaces and positioning
@@ -22,3 +24,11 @@ Keep text elision, wrapping, and alignment in the consuming component. Preserve
 automatic line height and zero extra letter spacing; do not scale fonts.
 
 Follow the repository's `AGENTS.md` for Figma references and visual validation.
+
+Import the Island directory to access `Settings.presentationStyle` (`pill`,
+`notch`, or `topbar`) and `Settings.defaultPreset` (currently `clock` only).
+Invalid values reset to defaults. Preferences reset on shell restart; there is
+no settings app or persistence service yet.
+The root `settings.json` defines the initial stored preferences, but is not yet
+connected to `Settings.qml`.
+No presentation styles or presets are implemented yet.
