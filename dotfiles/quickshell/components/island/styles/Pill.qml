@@ -1,0 +1,44 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell
+import "../theme"
+
+PanelWindow {
+    id: root
+
+    // The caller supplies the screen and preset; this style owns the surface.
+    property Component contentComponent
+    property int compactWidth: Geometry.pillCompactWidth
+    readonly property Item contentItem: contentLoader.item
+
+    implicitWidth: compactWidth
+    implicitHeight: Geometry.pillCompactHeight
+    color: "transparent"
+    anchors.top: true
+    margins.top: Geometry.pillTopMargin
+    exclusionMode: ExclusionMode.Ignore
+    focusable: false
+
+    mask: Region {
+        item: surface
+        radius: Geometry.pillCompactRadius
+    }
+
+    Rectangle {
+        id: surface
+        anchors.fill: parent
+        color: Colors.islandBg
+        border.color: Colors.islandBorder
+        border.width: Geometry.pillBorderWidth
+        radius: Geometry.pillCompactRadius
+
+        Loader {
+            id: contentLoader
+            anchors.fill: parent
+            anchors.margins: Geometry.pillCompactContentInset
+            sourceComponent: root.contentComponent
+            clip: true
+        }
+    }
+}

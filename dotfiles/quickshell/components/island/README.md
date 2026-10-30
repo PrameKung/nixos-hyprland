@@ -1,16 +1,16 @@
 # Island
 
-Folder scaffold for the Island feature. No runtime components are wired into
-`shell.qml` yet.
+Island entry point and shared components, instantiated by `shell.qml`.
 
 ```text
 island/
+├── Island.qml     # Per-screen setup using the selected style and preset
 ├── Settings.qml   # In-memory preferences and defaults
 ├── qmldir         # Settings singleton registration
 ├── components/    # Shared content primitives: labels, buttons, tiles, inputs
 ├── presets/       # Clock, workspace, notification, volume, search, power, wallpaper
 ├── styles/        # Pill, notch, and full-width top-bar surfaces and positioning
-├── theme/         # Authoritative color and Inter typography singletons
+├── theme/         # Color, Inter typography, and pill geometry singletons
 └── services/      # State and system integrations, separate from presentation
 ```
 
@@ -31,4 +31,22 @@ Invalid values reset to defaults. Preferences reset on shell restart; there is
 no settings app or persistence service yet.
 The root `settings.json` defines the initial stored preferences, but is not yet
 connected to `Settings.qml`.
-No presentation styles or presets are implemented yet.
+`presets/Clock.qml` provides a live, minute-updating 12-hour clock label based on
+Figma `14:215`. The host style supplies its bounds, padding, and surface. It is
+loaded by `Island.qml`.
+
+`styles/Pill.qml` provides the compact panel window with a rounded input region.
+Set its `screen` and `contentComponent` (for example `Component { Clock {} }`).
+It defaults to 140×36 and an 8 px top margin from previews `1:2` and `1:3`.
+`compactWidth` allows variant-specific widths. Expanded panels and two-Island
+grouping are not implemented yet.
+
+`Island.qml` creates one pill per connected screen and loads the clock preset
+from `Settings.defaultPreset`. Screen changes update the instances automatically.
+Selecting notch or topbar currently creates no windows because those styles are
+not implemented. `shell.qml` imports this directory and instantiates `Island {}`.
+
+`Geometry` contains compact pill measurements from Figma `1:6` and grouping
+measurements from `14:138`, in logical pixels. Its `pill` prefix limits those
+values to that presentation. The content inset includes padding plus the border;
+do not add the border a second time. Notch/top-bar geometry is not defined yet.
