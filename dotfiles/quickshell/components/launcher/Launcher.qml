@@ -31,16 +31,6 @@ PanelWindow {
             .toLowerCase();
     }
 
-    QtObject {
-        id: settingsEntry
-        readonly property string name: "Settings"
-        readonly property string genericName: "System Settings"
-        readonly property string comment: "Configure Dynamic Island and desktop"
-        readonly property string icon: "nix-snowflake"
-        readonly property var keywords: ["settings", "preferences", "dynamic island", "system"]
-        function execute(): void { Quickshell.execDetached(["qs", "ipc", "call", "settings", "open"]); }
-    }
-
     screen: primaryScreen
     visible: opened
     color: "#b30b0d10"
@@ -131,7 +121,7 @@ PanelWindow {
 
                 values: {
                     const query = search.text.trim().toLowerCase();
-                    const entries = [settingsEntry, ...DesktopEntries.applications.values];
+                    const entries = [...DesktopEntries.applications.values];
                     const filtered = query.length === 0
                         ? entries
                         : entries.filter(entry => root.searchableText(entry).includes(query));

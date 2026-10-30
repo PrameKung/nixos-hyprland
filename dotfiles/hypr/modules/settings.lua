@@ -44,10 +44,3 @@ hl.config({
     kb_options = "grp:caps_toggle",
   },
 })
-
--- hl.layer_rule({
---   name = "blur-quickshell-power-menu",
---   match = { namespace = "^quickshell-power-menu$" },
---   blur = true,
---   ignore_alpha = 0.02,
--- })

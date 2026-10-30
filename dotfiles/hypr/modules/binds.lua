@@ -8,7 +8,6 @@ hl.bind(mod .. " + F", hl.dsp.window.fullscreen({ action = "toggle" }))
 hl.bind(mod .. " + L", hl.dsp.exec_cmd("qs ipc call lock lock"))
 hl.bind(mod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mod .. " + P", hl.dsp.window.pseudo({ action = "toggle" }))
-hl.bind(mod .. " + SHIFT + E", hl.dsp.exec_cmd("qs ipc call powerMenu toggle"))
 
 -- temporary bind
 hl.bind(mod .. " + R", hl.dsp.exec_cmd("qs kill & qs -d"))
@@ -63,11 +62,11 @@ hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ to
   locked = true,
   repeating = true,
 })
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl --device amdgpu_bl2 set 5%+ && qs ipc call brightness refresh"), {
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl --device amdgpu_bl2 set 5%+"), {
   locked = true,
   repeating = true,
 })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl --device amdgpu_bl2 set 5%- && qs ipc call brightness refresh"), {
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl --device amdgpu_bl2 set 5%-"), {
   locked = true,
   repeating = true,
 })

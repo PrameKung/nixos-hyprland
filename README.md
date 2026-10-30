@@ -3,7 +3,7 @@
 Personal configs for:
 
 - Hyprland and Hypridle
-- Quickshell
+- Quickshell (application search, lock screen, and polkit authentication)
 - Kitty
 - Neovim (LazyVim)
 - Starship
