@@ -30,8 +30,8 @@ for key, direction in pairs(move_directions) do
   hl.bind(mod .. " + " .. key, hl.dsp.window.move({ direction = direction }))
 end
 
-hl.bind(mod .. " + SHIFT + LEFT", hl.dsp.focus({ workspace = "e-1" }))
-hl.bind(mod .. " + SHIFT + RIGHT", hl.dsp.focus({ workspace = "e+1" }))
+hl.bind(mod .. " + SHIFT + UP", hl.dsp.focus({ workspace = "e-1" }))
+hl.bind(mod .. " + SHIFT + DOWN", hl.dsp.focus({ workspace = "e+1" }))
 
 -- Scroll columns within the current workspace.
 hl.gesture({
