@@ -1,5 +1,5 @@
 hl.on("hyprland.start", function()
-  hl.exec_cmd("hyprctl setcursor Windows-11-Concept-Light 24")
+  hl.exec_cmd("hyprctl setcursor MacTahoe-dark-cursors 24")
   hl.exec_cmd("uwsm app -s b -- wl-paste --type text --watch cliphist store")
   hl.exec_cmd("uwsm app -s b -- wl-paste --type image --watch cliphist store")
   hl.exec_cmd("uwsm app -s b -- qs -n")
