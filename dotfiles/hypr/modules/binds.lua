@@ -32,8 +32,8 @@ end
 
 hl.bind(mod .. " + SHIFT + UP", hl.dsp.focus({ workspace = "e-1" }))
 hl.bind(mod .. " + SHIFT + DOWN", hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(mod .. " + mouse_up", hl.dsp.layout("move -col"))
-hl.bind(mod .. " + mouse_down", hl.dsp.layout("move +col"))
+hl.bind(mod .. " + mouse_down", hl.dsp.layout("move -col"))
+hl.bind(mod .. " + mouse_up", hl.dsp.layout("move +col"))
 
 -- Scroll columns within the current workspace.
 hl.gesture({
