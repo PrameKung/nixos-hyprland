@@ -35,7 +35,7 @@ hl.bind(mod .. " + SHIFT + RIGHT", hl.dsp.focus({ workspace = "e+1" }))
 
 hl.gesture({
   fingers = 3,
-  direction = "horizontal",
+  direction = "vertical",
   action = "workspace",
 })
 

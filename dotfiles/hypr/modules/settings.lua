@@ -11,9 +11,9 @@ hl.config({
       vibrancy_darkness = 0.1,
     },
     shadow = {
-      enabled = false,
+      enabled = true,
     },
-    rounding = 0,
+    rounding = 12,
   },
 
   general = {
@@ -24,14 +24,15 @@ hl.config({
     },
     resize_on_border = true,
     extend_border_grab_area = 15,
-    gaps_in = 0,
-    gaps_out = 0,
-    layout = "dwindle",
+    gaps_in = 4,
+    gaps_out = 8,
+    layout = "scrolling",
   },
 
-  dwindle = {
-    force_split = 2,
-  },
+  -- Dwindle settings; unused while the scrolling layout is active.
+  -- dwindle = {
+  --   force_split = 2,
+  -- },
 
   input = {
     touchpad = {
