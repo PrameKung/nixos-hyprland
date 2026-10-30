@@ -7,6 +7,10 @@
 
 Implement the **Island** as a pixel-accurate, compact, dark Quickshell surface. Preserve the intended type hierarchy, geometry, spacing, radii, icon shapes, colors, states, and alignment in every variant. Functional behavior matters, but visually approximate implementations are **not** complete.
 
+**Island supports three presentation styles: pill, notch, and full-width top bar.** Island names the feature, not a pill-only silhouette. Keep presets and service behavior reusable across these styles; the active style determines the outer surface, screen attachment, positioning, and available width. Do not force notch or full-width top bar layouts into floating, rounded pill geometry.
+
+**Scope of the measurements below:** the inspected measurements describe the pill presentation and its content components. Pill-specific outer widths, heights, radii, outlines, padding, and top-center grouping are not universal requirements for notch or full-width top bar styles. Shared content tokens apply where the corresponding design uses them. Inspect the exact style/state reference before implementing notch or full-width top bar geometry; their dimensions and node IDs are not documented here yet. This scope also applies to the implementation constraints and validation criteria below.
+
 **Primary reference:** [Quickshell Figma — Page 1](https://www.figma.com/design/a5bFxxRgHQZWa7bdLCurPp/Quickshell?node-id=0-1)
 
 Figma source nodes (IDs are stable references within the inspected file):
@@ -34,7 +38,7 @@ Figma source nodes (IDs are stable references within the inspected file):
 ## 2. Required agent workflow
 
 1. Inspect the existing repository first: entry point, QML/module organization, Quickshell version, Qt version, existing shared theme, icons/assets, state handling, and test commands. **Do not assume the source tree or install new dependencies.**
-2. Identify the exact target Figma node and variant before changing UI. Read the node's children, bounds, fills, stroke, typography, clipping, and states. Never implement from a vague mental image.
+2. Identify the target presentation style (pill, notch, or full-width top bar), exact Figma node, and variant before changing UI. Read the node's children, bounds, fills, stroke, typography, clipping, and states. Never implement from a vague mental image or infer another style's geometry from the pill reference.
 3. Reuse existing components **only if** their effective rendered geometry and style match. Otherwise fix the shared primitive, not each instance independently.
 4. Introduce or update **one authoritative set** of Island design constants. No scattered magic numbers or one-off colors in individual presets.
 5. Implement the component and its supported states with proper reusable layout and behavior. Keep shell/service logic separate from presentation.
@@ -173,7 +177,7 @@ The following dimensions are measured on the **component itself**, in Figma logi
 
 Quickshell is QtQuick/QML-based. **Match the project's installed Quickshell and Qt versions** and their documentation before using APIs. Official references: https://quickshell.org/about/ and https://quickshell.org/docs/ . This section is implementation guidance, not an instruction to rewrite a different existing architecture.
 
-- Prefer a **single reusable outer Island primitive** providing background, border, radius, padding, clipping, and optional icon/text slots. Expanded panels should reuse the same colors/stroke semantics with a different radius and layout; do not duplicate inconsistent inline styling.
+- Reuse Island content and preset behavior across presentation styles. Keep outer surface geometry and placement specific to pill, notch, and full-width top bar styles, extending existing components before adding abstractions. A shared primitive may provide background, border, padding, clipping, and optional icon/text slots, but must not impose pill radii or fixed compact widths on every style. Expanded panels should reuse the applicable style's surface semantics without duplicating inconsistent inline styling.
 - Centralize tokens in the project's established QML theme/singleton pattern; avoid creating a parallel theme system if one exists. Name constants semantically (e.g. `islandBg`, `islandBorder`, `textMuted`, `radiusExpanded`) and preserve the exact values above.
 - Use `Row`, `Column`, `RowLayout`, `ColumnLayout`, `Repeater`/`ListView`, or existing layout wrappers appropriately. Avoid absolute coordinates for internal dynamic text/rows; reserve measured coordinates for verification, anchoring, or intentionally fixed compositions.
 - When a transparent rounded shell window is needed, keep the **window transparent** and draw the rounded surface inside it. Confirm the effective input region matches interactive content; avoid blocking unrelated screen areas.
@@ -189,6 +193,8 @@ Quickshell is QtQuick/QML-based. **Match the project's installed Quickshell and 
 ## 6. Visual validation — mandatory acceptance criteria
 
 **Capture comparison images for all affected variants** against the corresponding Figma node. Do not validate the whole Island using only one expanded screenshot.
+
+**Presentation coverage:** validate every affected supported style: pill, notch, and full-width top bar. Use each style's own reference for outer geometry, screen-edge attachment, content placement, clipping, and input regions. The pill state and viewport matrices below remain relevant for pill changes; validate equivalent supported states for other affected styles without assuming identical dimensions or top-center grouping. A full-width top bar may receive input across its visible interactive surface; transparent unused areas must not block unrelated content.
 
 **Required state matrix (when the relevant functionality exists):** compact text-only, icon-left, icon-right, icon-both, icon-only, clock, workspace, notification compact/expanded, volume normal/muted, brightness, Wi-Fi, app search default/hovered and populated, power default/hovered, wallpaper centered and adjacent states, and both two-Island orders.
 
@@ -218,7 +224,7 @@ For every changed state, check:
 
 Every Island-related implementation response should concisely include:
 
-- **Target:** Figma node IDs and UI variants implemented.
+- **Target:** presentation styles, Figma node IDs, and UI variants implemented.
 - **Changes:** exact source files/components changed and any new tokens/assets.
 - **Verification:** viewport/DPR, component states actually rendered, screenshot comparison, and result.
 - **Open issues:** any unconfirmed details (e.g. timing, focus appearance), missing assets, environment blockers, or measured deviations.
