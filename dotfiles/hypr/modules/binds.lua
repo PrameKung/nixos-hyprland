@@ -33,6 +33,13 @@ end
 hl.bind(mod .. " + SHIFT + LEFT", hl.dsp.focus({ workspace = "e-1" }))
 hl.bind(mod .. " + SHIFT + RIGHT", hl.dsp.focus({ workspace = "e+1" }))
 
+-- Scroll columns within the current workspace.
+hl.gesture({
+  fingers = 3,
+  direction = "horizontal",
+  action = "scroll_move",
+})
+
 hl.gesture({
   fingers = 3,
   direction = "vertical",
