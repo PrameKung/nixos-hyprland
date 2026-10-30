@@ -24,6 +24,7 @@ let
       vscode
       easyeffects
       nautilus
+      nwg-look
       zathura
       imv
       mpv
