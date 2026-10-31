@@ -9,7 +9,7 @@ QtObject {
     readonly property string currentPreset: runtime.preset || Island.Settings.defaultPreset
     readonly property string currentState: runtime.state
     readonly property bool isTransient: dismissal.running
-    readonly property int workspacePopupDurationMs: 2000
+    readonly property int workspacePopupDurationMs: Island.Settings.workspaceDisplayDurationMs
 
     // Runtime state is separate from persistent user preferences.
     readonly property QtObject runtime: QtObject {

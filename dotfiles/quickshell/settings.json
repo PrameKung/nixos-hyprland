@@ -2,6 +2,7 @@
   "version": 1,
   "island": {
     "presentationStyle": "pill",
-    "defaultPreset": "clock"
+    "defaultPreset": "clock",
+    "workspaceDisplayDurationMs": 1000
   }
 }

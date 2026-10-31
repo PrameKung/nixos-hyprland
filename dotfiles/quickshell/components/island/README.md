@@ -80,6 +80,10 @@ a screen it follows the focused workspace. Set `island.defaultPreset` to
 `"workspace"`, or call `IslandController.showPreset("workspace", "normal", 2000)`.
 Hyprland `workspacev2` events show the workspace preset for two seconds, then
 return to the configured default. Repeated changes restart the timeout.
+Set `island.workspaceDisplayDurationMs` in `settings.json` to configure that
+duration in milliseconds (default 2000; positive integer up to 2147483647).
+File edits apply to the next workspace event; an existing timeout keeps its
+current duration. Invalid values retain the last valid settings.
 Expanded panels are preserved. The event is shared across screens; each screen
 continues to show its own workspace. Initial monitor loading does not show a popup.
 

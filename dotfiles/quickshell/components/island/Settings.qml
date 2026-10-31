@@ -11,6 +11,7 @@ QtObject {
 
     readonly property string presentationStyle: preferences.presentationStyle ?? "pill"
     readonly property string defaultPreset: preferences.defaultPreset ?? "clock"
+    readonly property int workspaceDisplayDurationMs: preferences.workspaceDisplayDurationMs ?? 2000
     property var preferences: ({})
     property string errorMessage: ""
 
@@ -24,7 +25,11 @@ QtObject {
                 || (island.presentationStyle !== undefined
                     && !presentationStyles.includes(island.presentationStyle))
                 || (island.defaultPreset !== undefined
-                    && !defaultPresets.includes(island.defaultPreset)))
+                    && !defaultPresets.includes(island.defaultPreset))
+                || (island.workspaceDisplayDurationMs !== undefined
+                    && (!Number.isInteger(island.workspaceDisplayDurationMs)
+                        || island.workspaceDisplayDurationMs < 1
+                        || island.workspaceDisplayDurationMs > 2147483647)))
                 throw new Error("Invalid Island preferences");
             preferences = island;
             errorMessage = "";
