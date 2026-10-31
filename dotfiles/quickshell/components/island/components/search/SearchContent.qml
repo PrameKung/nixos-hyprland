@@ -15,6 +15,11 @@ ColumnLayout {
         results.currentIndex = results.count > 0 ? 0 : -1;
         results.positionViewAtBeginning();
     }
+    function selectAtPointer(x: real, y: real): void {
+        const index = results.indexAt(x + results.contentX, y + results.contentY);
+        if (index >= 0)
+            results.currentIndex = index;
+    }
     function launch(): void {
         if (Services.ApplicationSearch.launch(results.currentIndex))
             root.dismissed();
@@ -89,13 +94,22 @@ ColumnLayout {
         boundsBehavior: Flickable.StopAtBounds
         onCountChanged: root.resetSelection()
         Component.onCompleted: Qt.callLater(root.resetSelection)
+        // Observe motion in viewport coordinates, so rows scrolling beneath
+        // a stationary pointer cannot replace the keyboard selection.
+        MouseArea {
+            parent: results
+            anchors.fill: parent
+            z: 2
+            acceptedButtons: Qt.NoButton
+            hoverEnabled: true
+            onPositionChanged: mouse => root.selectAtPointer(mouse.x, mouse.y)
+        }
         delegate: SearchResult {
             required property var modelData
             required property int index
             width: results.width
             entry: modelData
             selected: index === results.currentIndex
-            onHovered: results.currentIndex = index
             onActivated: {
                 results.currentIndex = index;
                 root.launch();

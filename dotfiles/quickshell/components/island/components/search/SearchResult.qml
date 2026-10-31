@@ -10,10 +10,9 @@ Rectangle {
     required property var entry
     property bool selected: false
     signal activated()
-    signal hovered()
     implicitHeight: SearchGeometry.rowHeight
     radius: SearchGeometry.rowRadius
-    color: selected || hover.hovered ? Colors.tileHoverBg : "transparent"
+    color: selected ? Colors.tileHoverBg : "transparent"
 
     RowLayout {
         anchors.fill: parent
@@ -53,10 +52,6 @@ Rectangle {
                 elide: Text.ElideRight
             }
         }
-    }
-    HoverHandler {
-        id: hover
-        onHoveredChanged: if (hovered) root.hovered()
     }
     TapHandler { onTapped: root.activated() }
 }
