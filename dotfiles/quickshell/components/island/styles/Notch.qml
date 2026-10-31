@@ -92,9 +92,10 @@ PanelWindow {
                 fillColor: Colors.islandBg
                 strokeColor: Colors.islandBorder
                 strokeWidth: Geometry.notchBorderWidth
-                startX: 0
+                // Start at the right edge and finish at the left edge so the
+                // fill closes across the screen edge without stroking it.
+                startX: outline.width
                 startY: 0
-                PathLine { x: outline.width; y: 0 }
                 PathArc {
                     x: outline.width - outline.curve; y: outline.curve
                     radiusX: outline.curve; radiusY: outline.curve
