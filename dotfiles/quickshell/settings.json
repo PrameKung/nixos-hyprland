@@ -2,6 +2,6 @@
   "version": 1,
   "island": {
     "presentationStyle": "pill",
-    "defaultPreset": "clock"
+    "defaultPreset": "test"
   }
 }

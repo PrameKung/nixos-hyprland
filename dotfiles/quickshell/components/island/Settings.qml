@@ -7,7 +7,7 @@ QtObject {
     id: root
 
     readonly property var presentationStyles: ["pill", "notch", "topbar"]
-    readonly property var defaultPresets: ["clock"]
+    readonly property var defaultPresets: ["clock", "test"]
 
     readonly property string presentationStyle: preferences.presentationStyle ?? "pill"
     readonly property string defaultPreset: preferences.defaultPreset ?? "clock"

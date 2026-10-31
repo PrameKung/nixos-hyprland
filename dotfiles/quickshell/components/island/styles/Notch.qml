@@ -11,8 +11,10 @@ PanelWindow {
     property int compactWidth: Geometry.notchCompactWidth
     readonly property QtObject presetItem: contentLoader.item
 
-    implicitWidth: compactWidth
-    implicitHeight: Geometry.notchHeight
+    implicitWidth: presetItem && presetItem.preferredSurfaceSize.width > 0
+        ? presetItem.preferredSurfaceSize.width : compactWidth
+    implicitHeight: presetItem && presetItem.preferredSurfaceSize.height > 0
+        ? presetItem.preferredSurfaceSize.height : Geometry.notchHeight
     color: "transparent"
     anchors.top: true
     exclusiveZone: Geometry.notchHeight

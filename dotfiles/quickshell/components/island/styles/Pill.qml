@@ -12,8 +12,10 @@ PanelWindow {
     property int compactWidth: Geometry.pillCompactWidth
     readonly property QtObject presetItem: contentLoader.item
 
-    implicitWidth: compactWidth
-    implicitHeight: Geometry.pillCompactHeight
+    implicitWidth: presetItem && presetItem.preferredSurfaceSize.width > 0
+        ? presetItem.preferredSurfaceSize.width : compactWidth
+    implicitHeight: presetItem && presetItem.preferredSurfaceSize.height > 0
+        ? presetItem.preferredSurfaceSize.height : Geometry.pillCompactHeight
     color: "transparent"
     anchors.top: true
     margins.top: Geometry.pillTopMargin

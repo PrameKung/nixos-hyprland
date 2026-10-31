@@ -33,4 +33,11 @@ QtObject {
     readonly property int topBarHeight: 36
     readonly property int topBarDividerWidth: 1
     readonly property int topBarContentInset: 7
+
+    // Diagnostic state sizes, using documented compact/notification dimensions.
+    readonly property int testCompactWidth: 36
+    readonly property int testNormalWidth: 140
+    readonly property int testExpandedWidth: 360
+    readonly property int testCollapsedHeight: 36
+    readonly property int testExpandedHeight: 122
 }

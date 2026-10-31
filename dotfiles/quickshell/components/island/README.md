@@ -26,7 +26,7 @@ automatic line height and zero extra letter spacing; do not scale fonts.
 Follow the repository's `AGENTS.md` for Figma references and visual validation.
 
 Import the Island directory to access `Settings.presentationStyle` (`pill`,
-`notch`, or `topbar`) and `Settings.defaultPreset` (currently `clock` only).
+`notch`, or `topbar`) and `Settings.defaultPreset` (`clock` or `test`).
 Edit the root `settings.json` to change these preferences. `Settings.qml` reads
 its `island` section and watches for file changes. Missing fields use defaults;
 invalid JSON, unsupported versions, or invalid values retain the last valid
@@ -35,6 +35,28 @@ The reader never writes the file. No settings app is implemented.
 `presets/Clock.qml` provides a live, minute-updating 12-hour clock label based on
 Figma `14:215`. The host style supplies its bounds, padding, and surface. It is
 loaded by `Island.qml`.
+
+`components/Preset.qml` defines `compactContent`, `normalContent`, and
+`expandedContent` as optional visual Component slots. Supplying a slot declares
+support for that state. Set `requestedState` to select one; `effectiveState`
+falls back to normal, then compact, then expanded when unavailable. With no
+slots, the preset is empty. Only the active slot is instantiated.
+`stateRequested(targetState)` and `dismissRequested()` let content request an
+action from a future controller; the template does not change state itself.
+Optional `compactSize`, `normalSize`, and `expandedSize` expose outer-size hints
+through `preferredSurfaceSize`. A zero hint leaves sizing to the style and uses
+natural content size; explicit hints suppress natural implicit size negotiation
+to avoid Loader feedback loops. Clock supplies normal content only.
+Controller integration and production expanded panel layouts remain future work.
+
+For diagnostics, set `island.defaultPreset` to `"test"` in `settings.json`.
+Click to cycle normal (`Test preset`), expanded (`Expanded`), compact (`T`), and
+back to normal. Only the label changes; the test preset supplies no size hints,
+so the surface keeps its default dimensions. Set the preset back to `"clock"` afterward.
+The test labels are diagnostic content, not Figma designs.
+
+No animations are applied. Pill and notch exclusive zones stay at 36 px during
+expansion.
 
 `styles/Pill.qml` provides the compact panel window with a rounded input region.
 Set its `screen` and `contentComponent` (for example `Component { Clock {} }`).

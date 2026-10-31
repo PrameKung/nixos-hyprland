@@ -14,6 +14,8 @@ Scope {
         notch: notchStyle,
         topbar: topBarStyle
     })
+    readonly property Component selectedPreset: Settings.defaultPreset === "test"
+        ? testPreset : clockPreset
 
     Variants {
         model: Quickshell.screens
@@ -36,22 +38,28 @@ Scope {
     Component {
         id: pillStyle
         Styles.Pill {
-            contentComponent: Settings.defaultPreset === "clock" ? clockPreset : null
+            contentComponent: root.selectedPreset
         }
     }
 
     Component {
         id: notchStyle
         Styles.Notch {
-            contentComponent: Settings.defaultPreset === "clock" ? clockPreset : null
+            contentComponent: root.selectedPreset
         }
     }
 
     Component {
         id: topBarStyle
         Styles.TopBar {
-            contentComponent: Settings.defaultPreset === "clock" ? clockPreset : null
+            contentComponent: root.selectedPreset
         }
+    }
+
+    Component {
+        id: testPreset
+
+        Presets.Test {}
     }
 
     Component {
