@@ -23,7 +23,6 @@ ColumnLayout {
         if (!results.count) return;
         results.currentIndex = Math.max(0, Math.min(results.count - 1,
             results.currentIndex + delta));
-        results.positionViewAtIndex(results.currentIndex, ListView.Contain);
     }
     RowLayout {
         Layout.fillWidth: true
@@ -81,6 +80,12 @@ ColumnLayout {
             onValuesChanged: Qt.callLater(root.resetSelection)
         }
         currentIndex: -1
+        // ListView animates scrolling to off-screen selections. Row delegates
+        // still draw their own immediate selection/hover background.
+        highlight: Item {}
+        highlightFollowsCurrentItem: true
+        highlightMoveVelocity: -1
+        highlightMoveDuration: 160
         boundsBehavior: Flickable.StopAtBounds
         onCountChanged: root.resetSelection()
         Component.onCompleted: Qt.callLater(root.resetSelection)
