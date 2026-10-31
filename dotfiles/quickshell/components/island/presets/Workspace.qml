@@ -17,6 +17,7 @@ Preset {
     normalContent: Component {
         FadingText {
             value: root.label
+            animateChanges: false
             textFormat: Text.PlainText
             font: Typography.compactLabel
             color: Colors.textPrimary

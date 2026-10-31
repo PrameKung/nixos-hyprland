@@ -8,6 +8,7 @@ Text {
 
     // Bind value, not text, so the old label survives until fade-out completes.
     property string value
+    property bool animateChanges: true
     property bool initialized: false
     property string displayedValue
 
@@ -18,6 +19,11 @@ Text {
         if (!initialized)
             return;
         fade.stop();
+        if (!animateChanges) {
+            displayedValue = value;
+            opacity = 1;
+            return;
+        }
         fade.fadeOut = true;
         fade.start();
     }
