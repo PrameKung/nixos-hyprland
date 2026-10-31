@@ -2,10 +2,12 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 import "../theme"
 
 PanelWindow {
     id: root
+    WlrLayershell.namespace: "island"
 
     property Component contentComponent
     property int compactWidth: Geometry.notchCompactWidth
@@ -19,6 +21,13 @@ PanelWindow {
     anchors.top: true
     exclusiveZone: Geometry.notchHeight
     focusable: false
+
+    Binding {
+        target: root.presetItem
+        property: "compactEnabled"
+        value: false
+        when: root.presetItem !== null
+    }
 
     mask: Region {
         item: surface

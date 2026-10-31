@@ -35,3 +35,10 @@ hl.animation({ leaf = "fadeLayers", enabled = true, speed = 3, bezier = "softSna
 -- Workspaces
 hl.animation({ leaf = "workspaces",       enabled = true, speed = 5, bezier = "overshot", style = "slidefadevert 30%" })
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 5, bezier = "overshot", style = "slidefadevert 30%" })
+
+-- Island handles its own geometry; disable compositor layer animations.
+hl.layer_rule({
+  name = "island-no-animation",
+  match = { namespace = "^island$" },
+  no_anim = true,
+})

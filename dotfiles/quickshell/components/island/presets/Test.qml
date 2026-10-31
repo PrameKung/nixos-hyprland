@@ -7,6 +7,10 @@ import "../theme"
 Preset {
     id: root
 
+    compactSize: Qt.size(Geometry.testCompactWidth, Geometry.testCollapsedHeight)
+    normalSize: Qt.size(Geometry.testNormalWidth, Geometry.testCollapsedHeight)
+    expandedSize: Qt.size(Geometry.testExpandedWidth, Geometry.testExpandedHeight)
+
     function cycleState(): void {
         const index = supportedStates.indexOf(effectiveState);
         requestedState = supportedStates[(index + 1) % supportedStates.length];

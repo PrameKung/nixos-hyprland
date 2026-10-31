@@ -51,11 +51,14 @@ Controller integration and production expanded panel layouts remain future work.
 
 For diagnostics, set `island.defaultPreset` to `"test"` in `settings.json`.
 Click to cycle normal (`Test preset`), expanded (`Expanded`), compact (`T`), and
-back to normal. Only the label changes; the test preset supplies no size hints,
-so the surface keeps its default dimensions. Set the preset back to `"clock"` afterward.
+back to normal. Pill resizes instantly to compact 36×36, normal 140×36,
+and expanded 360×122. Notch disables compact, cycling only normal and expanded.
+Top bar disables expanded, cycling only compact and normal at a fixed 36 px height
+and full screen width.
+Set the preset back to `"clock"` afterward.
 The test labels are diagnostic content, not Figma designs.
 
-No animations are applied. Pill and notch exclusive zones stay at 36 px during
+No animations are applied. All styles' exclusive zones stay at 36 px during
 expansion.
 
 `styles/Pill.qml` provides the compact panel window with a rounded input region.
@@ -73,7 +76,7 @@ Changing `Settings.presentationStyle` replaces each screen's window.
 Notch and top bar are user-approved concepts, not Figma implementations.
 `styles/Notch.qml` is 140×36, attached at top center, with square top corners,
 18 px bottom corners, a black surface, and a 1 px outline. It reserves 36 px of
-desktop space. `styles/TopBar.qml` spans the screen at 36 px high with square corners,
+desktop space. `styles/TopBar.qml` spans the screen at 36 px high by default with square corners,
 a black surface, and a 1 px bottom divider. It reserves 36 px of desktop space.
 Both use a centered clock and 7 px content insets. Their constants are separate
 from the pill measurements in `Geometry.qml`.

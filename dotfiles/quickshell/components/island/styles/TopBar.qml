@@ -2,10 +2,12 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 import "../theme"
 
 PanelWindow {
     id: root
+    WlrLayershell.namespace: "island"
 
     property Component contentComponent
     readonly property QtObject presetItem: contentLoader.item
@@ -19,6 +21,13 @@ PanelWindow {
     exclusiveZone: Geometry.topBarHeight
     focusable: false
     color: Colors.islandBg
+
+    Binding {
+        target: root.presetItem
+        property: "expandedEnabled"
+        value: false
+        when: root.presetItem !== null
+    }
 
     Loader {
         id: contentLoader

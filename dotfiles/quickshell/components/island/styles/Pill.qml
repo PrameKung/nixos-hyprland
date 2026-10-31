@@ -2,10 +2,12 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 import "../theme"
 
 PanelWindow {
     id: root
+    WlrLayershell.namespace: "island"
 
     // The caller supplies the screen and preset; this style owns the surface.
     property Component contentComponent

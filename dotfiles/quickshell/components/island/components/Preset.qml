@@ -9,6 +9,8 @@ Item {
     property Component compactContent
     property Component normalContent
     property Component expandedContent
+    property bool compactEnabled: true
+    property bool expandedEnabled: true
     // Optional outer-size hints for floating styles; zero uses style defaults.
     property size compactSize: Qt.size(0, 0)
     property size normalSize: Qt.size(0, 0)
@@ -19,7 +21,9 @@ Item {
     // A supplied slot declares support. Prefer normal for unavailable states,
     // then compact, then expanded. With no slots, render no content.
     readonly property var supportedStates: ["compact", "normal", "expanded"]
-        .filter(name => componentForState(name) !== null)
+        .filter(name => (name !== "compact" || compactEnabled)
+            && (name !== "expanded" || expandedEnabled)
+            && componentForState(name) !== null)
     readonly property string effectiveState: supportedStates.includes(requestedState)
         ? requestedState
         : supportedStates.includes("normal") ? "normal"
