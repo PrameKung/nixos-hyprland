@@ -26,9 +26,9 @@ Preset {
         }
     }
 
-    compactSize: Qt.size(Geometry.testCompactWidth, Geometry.testCollapsedHeight)
-    normalSize: Qt.size(Geometry.testNormalWidth, Geometry.testCollapsedHeight)
-    expandedSize: Qt.size(Geometry.testExpandedWidth, Geometry.testExpandedHeight)
+    compactSize: Qt.size(36, 36)
+    normalSize: Qt.size(140, 36)
+    expandedSize: Qt.size(360, 122)
 
     function cycleState(): void {
         const index = supportedStates.indexOf(effectiveState);

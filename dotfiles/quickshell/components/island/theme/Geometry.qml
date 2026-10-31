@@ -20,15 +20,6 @@ QtObject {
     readonly property int pillExpandedRadius: 24
     readonly property int pillExpandedPadding: 12
     readonly property int pillExpandedContentInset: pillExpandedPadding + pillBorderWidth
-    readonly property int notificationImageSize: 48
-    readonly property int notificationImageRadius: 12
-    readonly property int notificationContentHeight: 57
-    readonly property int notificationGap: 12
-    readonly property int notificationTextGap: 6
-    readonly property int notificationBodyHeight: 34
-    readonly property int notificationButtonHeight: 27
-    readonly property int notificationButtonRadius: 12
-    readonly property int notificationButtonHorizontalPadding: 18
 
     // Figma 14:138: center the whole single- or two-Island group.
     // Zone width describes layout, not a transparent window's input region.
@@ -50,10 +41,4 @@ QtObject {
     readonly property int topBarDividerWidth: 1
     readonly property int topBarContentInset: 7
 
-    // Diagnostic state sizes, using documented compact/notification dimensions.
-    readonly property int testCompactWidth: 36
-    readonly property int testNormalWidth: 140
-    readonly property int testExpandedWidth: 360
-    readonly property int testCollapsedHeight: 36
-    readonly property int testExpandedHeight: 122
 }

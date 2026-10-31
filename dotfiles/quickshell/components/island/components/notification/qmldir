@@ -1,0 +1,3 @@
+singleton NotificationGeometry 1.0 NotificationGeometry.qml
+NotificationContent 1.0 NotificationContent.qml
+NotificationButton 1.0 NotificationButton.qml

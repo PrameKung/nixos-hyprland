@@ -6,6 +6,7 @@ import "../components"
 import "../theme"
 
 Preset {
+    normalSize: Qt.size(140, 36)
     // Figma 14:215: clock currently supports only the normal label state.
     normalContent: Component {
         FadingText {

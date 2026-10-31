@@ -141,6 +141,13 @@ a black surface, and a 1 px bottom divider. It reserves 36 px of desktop space.
 Both use a centered clock and 7 px content insets. Their constants are separate
 from the pill measurements in `Geometry.qml`.
 
+Keep shared surface, border, padding, and icon measurements in `theme/Geometry.qml`.
+Preset state dimensions belong directly in each preset's `compactSize`,
+`normalSize`, and `expandedSize`. Clock and workspace declare their own 140×36
+normal size; adjust `Workspace.qml` to change only workspace width.
+Notification-specific measurements live in
+`components/notification/NotificationGeometry.qml`, beside their consumers.
+
 `Geometry` contains compact pill measurements from Figma `1:6` and grouping
 measurements from `14:138`, in logical pixels. Its `pill` prefix limits those
 values to that presentation. The content inset includes padding plus the border;

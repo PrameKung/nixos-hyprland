@@ -10,8 +10,8 @@ Rectangle {
     property bool accent: false
     signal clicked()
 
-    implicitHeight: Geometry.notificationButtonHeight
-    radius: Geometry.notificationButtonRadius
+    implicitHeight: NotificationGeometry.buttonHeight
+    radius: NotificationGeometry.buttonRadius
     color: accent ? Colors.openAppBg : Colors.neutralButtonBg
 
     Rectangle {
@@ -23,8 +23,8 @@ Rectangle {
 
     Text {
         anchors.fill: parent
-        anchors.leftMargin: Geometry.notificationButtonHorizontalPadding
-        anchors.rightMargin: Geometry.notificationButtonHorizontalPadding
+        anchors.leftMargin: NotificationGeometry.buttonHorizontalPadding
+        anchors.rightMargin: NotificationGeometry.buttonHorizontalPadding
         text: root.text
         textFormat: Text.PlainText
         font: Typography.buttonLabel

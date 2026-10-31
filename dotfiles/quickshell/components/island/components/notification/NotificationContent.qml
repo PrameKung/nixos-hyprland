@@ -13,24 +13,24 @@ ColumnLayout {
     signal closeRequested()
     signal openRequested()
 
-    spacing: Geometry.notificationGap
+    spacing: NotificationGeometry.gap
 
     RowLayout {
         Layout.fillWidth: true
-        Layout.preferredHeight: Geometry.notificationContentHeight
-        Layout.minimumHeight: Geometry.notificationContentHeight
-        spacing: Geometry.notificationGap
+        Layout.preferredHeight: NotificationGeometry.contentHeight
+        Layout.minimumHeight: NotificationGeometry.contentHeight
+        spacing: NotificationGeometry.gap
 
         Image {
-            Layout.preferredWidth: Geometry.notificationImageSize
-            Layout.preferredHeight: Geometry.notificationImageSize
+            Layout.preferredWidth: NotificationGeometry.imageSize
+            Layout.preferredHeight: NotificationGeometry.imageSize
             source: root.imageSource
             fillMode: Image.PreserveAspectFit
         }
 
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: Geometry.notificationTextGap
+            spacing: NotificationGeometry.textGap
 
             Text {
                 Layout.fillWidth: true
@@ -44,7 +44,7 @@ ColumnLayout {
 
             Text {
                 Layout.fillWidth: true
-                Layout.preferredHeight: Geometry.notificationBodyHeight
+                Layout.preferredHeight: NotificationGeometry.bodyHeight
                 text: root.body
                 textFormat: Text.PlainText
                 font: Typography.notificationBody
@@ -58,8 +58,8 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
-        Layout.preferredHeight: Geometry.notificationButtonHeight
-        spacing: Geometry.notificationGap
+        Layout.preferredHeight: NotificationGeometry.buttonHeight
+        spacing: NotificationGeometry.gap
 
         NotificationButton {
             Layout.fillWidth: true
