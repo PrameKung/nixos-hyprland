@@ -32,7 +32,7 @@ Preset {
 
     function cycleState(): void {
         const index = supportedStates.indexOf(effectiveState);
-        requestedState = supportedStates[(index + 1) % supportedStates.length];
+        stateRequested(supportedStates[(index + 1) % supportedStates.length]);
     }
 
     // Diagnostic labels only; these are not Figma preset designs.
@@ -58,10 +58,10 @@ Preset {
             title: "Island Test"
             body: "Expandable notification. Tap the island to view this notification body."
             imageSource: Qt.resolvedUrl("../../../assets/notification-test.png")
-            onCloseRequested: root.requestedState = root.compactEnabled ? "compact" : "normal"
+            onCloseRequested: root.stateRequested(root.compactEnabled ? "compact" : "normal")
             onOpenRequested: {
                 console.log("Test notification: Open App");
-                root.requestedState = "normal";
+                root.stateRequested("normal");
             }
         }
     }

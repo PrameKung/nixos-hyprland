@@ -7,6 +7,7 @@ Item {
     id: root
 
     property string requestedState: "normal"
+    property var targetScreen: null
     property Component compactContent
     property Component normalContent
     property Component expandedContent

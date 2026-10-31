@@ -5,6 +5,7 @@ import Quickshell
 import "."
 import "presets" as Presets
 import "styles" as Styles
+import "services" as Services
 
 Scope {
     id: root
@@ -14,8 +15,12 @@ Scope {
         notch: notchStyle,
         topbar: topBarStyle
     })
-    readonly property Component selectedPreset: Settings.defaultPreset === "test"
-        ? testPreset : clockPreset
+    readonly property var presetComponents: ({
+        clock: clockPreset,
+        test: testPreset,
+        workspace: workspacePreset
+    })
+    readonly property Component selectedPreset: presetComponents[Services.IslandController.currentPreset]
 
     Variants {
         model: Quickshell.screens
@@ -31,6 +36,30 @@ Scope {
                 property: "screen"
                 value: styleLoader.modelData
                 when: styleLoader.status === Loader.Ready
+            }
+
+            Binding {
+                target: styleLoader.item ? styleLoader.item.presetItem : null
+                property: "targetScreen"
+                value: styleLoader.modelData
+                when: styleLoader.item !== null && styleLoader.item.presetItem !== null
+            }
+
+            Binding {
+                target: styleLoader.item ? styleLoader.item.presetItem : null
+                property: "requestedState"
+                value: Services.IslandController.currentState
+                when: styleLoader.item !== null && styleLoader.item.presetItem !== null
+            }
+
+            Connections {
+                target: styleLoader.item ? styleLoader.item.presetItem : null
+                function onStateRequested(targetState) {
+                    Services.IslandController.setState(targetState);
+                }
+                function onDismissRequested() {
+                    Services.IslandController.dismiss();
+                }
             }
         }
     }
@@ -60,6 +89,12 @@ Scope {
         id: testPreset
 
         Presets.Test {}
+    }
+
+    Component {
+        id: workspacePreset
+
+        Presets.Workspace {}
     }
 
     Component {

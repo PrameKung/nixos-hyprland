@@ -27,7 +27,7 @@ automatic line height and zero extra letter spacing; do not scale fonts.
 Follow the repository's `AGENTS.md` for Figma references and visual validation.
 
 Import the Island directory to access `Settings.presentationStyle` (`pill`,
-`notch`, or `topbar`) and `Settings.defaultPreset` (`clock` or `test`).
+`notch`, or `topbar`) and `Settings.defaultPreset` (`clock`, `test`, or `workspace`).
 Edit the root `settings.json` to change these preferences. `Settings.qml` reads
 its `island` section and watches for file changes. Missing fields use defaults;
 invalid JSON, unsupported versions, or invalid values retain the last valid
@@ -56,7 +56,29 @@ Optional `compactSize`, `normalSize`, and `expandedSize` expose outer-size hints
 through `preferredSurfaceSize`. A zero hint leaves sizing to the style and uses
 natural content size; explicit hints suppress natural implicit size negotiation
 to avoid Loader feedback loops. Clock supplies normal content only.
-Controller integration and production expanded panel layouts remain future work.
+Production expanded panel layouts remain future work.
+
+`services/IslandController.qml` is the shared runtime event handler. Import
+`services` and call `IslandController.showPreset("test", "normal", 2000)` to show
+a preset for two seconds; omit the duration (or use zero) to keep it open.
+The newest explicit event replaces the previous one. `setState("expanded")`
+handles state requests and cancels automatic dismissal during interaction.
+`dismiss()` returns to the configured default preset in normal state.
+Invalid presets, unsupported style/state combinations, and invalid durations
+are rejected with `false`. Clock and workspace only support normal; notch excludes compact;
+top bar excludes expanded. Style changes normalize unavailable states to normal.
+`currentPreset`, `currentState`, and `isTransient` expose runtime status.
+Island binds every screen's preset to this state and routes `stateRequested`
+and `dismissRequested` signals to the controller. The test preset therefore
+requires a host handling its signals. Queueing, priority, and system event
+sources are not implemented yet; the handler never edits user settings.
+
+`presets/Workspace.qml` follows Figma `14:529` with a centered Inter 14 px Bold
+label such as `Workspace 4`. `WorkspaceSource` reads the active workspace for
+each preset's screen from Hyprland, using its name for named workspaces. Without
+a screen it follows the focused workspace. Set `island.defaultPreset` to
+`"workspace"`, or call `IslandController.showPreset("workspace", "normal", 2000)`.
+Workspace changes update the visible label; automatic popups are not enabled.
 
 For diagnostics, set `island.defaultPreset` to `"test"` in `settings.json`.
 Click to cycle normal (`Test preset`), expanded (`Expanded`), compact (centered icon), and
