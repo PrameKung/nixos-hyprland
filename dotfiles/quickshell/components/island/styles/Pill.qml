@@ -14,6 +14,7 @@ PanelWindow {
     property Component contentComponent
     property int compactWidth: Geometry.pillCompactWidth
     readonly property QtObject presetItem: contentLoader.item
+    readonly property bool expanded: presetItem && presetItem.effectiveState === "expanded"
 
     readonly property real targetWidth: presetItem && presetItem.preferredSurfaceSize.width > 0
         ? presetItem.preferredSurfaceSize.width : compactWidth
@@ -34,7 +35,7 @@ PanelWindow {
 
     mask: Region {
         item: surface
-        radius: Geometry.pillCompactRadius
+        radius: surface.radius
     }
 
     Rectangle {
@@ -50,12 +51,13 @@ PanelWindow {
         color: Colors.islandBg
         border.color: Colors.islandBorder
         border.width: Geometry.pillBorderWidth
-        radius: Geometry.pillCompactRadius
+        radius: root.expanded ? Geometry.pillExpandedRadius : Geometry.pillCompactRadius
 
         Loader {
             id: contentLoader
             anchors.fill: parent
-            anchors.margins: Geometry.pillCompactContentInset
+            anchors.margins: root.expanded
+                ? Geometry.pillExpandedContentInset : Geometry.pillCompactContentInset
             sourceComponent: root.contentComponent
             clip: true
         }

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import "../components"
+import "../components/notification"
 import "../theme"
 
 Preset {
@@ -53,19 +54,20 @@ Preset {
     }
 
     expandedContent: Component {
-        Text {
-            text: "Expanded"
-            font: Typography.compactLabel
-            color: Colors.textPrimary
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-            textFormat: Text.PlainText
-            wrapMode: Text.NoWrap
-            elide: Text.ElideRight
+        NotificationContent {
+            title: "Island Test"
+            body: "Expandable notification. Tap the island to view this notification body."
+            imageSource: Qt.resolvedUrl("../../../assets/notification-test.png")
+            onCloseRequested: root.requestedState = root.compactEnabled ? "compact" : "normal"
+            onOpenRequested: {
+                console.log("Test notification: Open App");
+                root.requestedState = "normal";
+            }
         }
     }
 
     TapHandler {
+        enabled: root.effectiveState !== "expanded"
         onTapped: root.cycleState()
     }
 

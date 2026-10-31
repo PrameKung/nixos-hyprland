@@ -1,7 +1,7 @@
 {
   "version": 1,
   "island": {
-    "presentationStyle": "topbar",
+    "presentationStyle": "pill",
     "defaultPreset": "test"
   }
 }

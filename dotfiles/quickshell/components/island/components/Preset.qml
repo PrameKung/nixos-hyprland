@@ -62,18 +62,18 @@ Item {
         anchors.left: root.centerLeftIcon ? undefined : parent.left
         anchors.horizontalCenter: root.centerLeftIcon ? parent.horizontalCenter : undefined
         anchors.verticalCenter: parent.verticalCenter
-        width: root.leftIcon ? Geometry.presetIconSize : 0
+        width: root.effectiveState !== "expanded" && root.leftIcon ? Geometry.presetIconSize : 0
         height: width
-        sourceComponent: root.leftIcon
+        sourceComponent: root.effectiveState !== "expanded" ? root.leftIcon : null
     }
 
     Loader {
         id: rightIconLoader
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        width: root.rightIcon ? Geometry.presetIconSize : 0
+        width: root.effectiveState !== "expanded" && root.rightIcon ? Geometry.presetIconSize : 0
         height: width
-        sourceComponent: root.rightIcon
+        sourceComponent: root.effectiveState !== "expanded" ? root.rightIcon : null
     }
 
     Loader {

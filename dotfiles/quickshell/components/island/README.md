@@ -47,6 +47,9 @@ vertically centered beside the content with no extra gap, as in Figma `1:6`.
 Omitted icons reserve no space. Both slots apply across content states; bind them
 to `effectiveState` if a preset only needs icons in particular states. Supply
 exact shared SVG assets through `Image` components; the template adds no artwork.
+Expanded content owns the full content area; the normal left/right icon slots
+are unloaded in that state. Pill expanded panels use 12 px padding plus the
+1 px border and a 24 px radius from Figma `27:1268`.
 `stateRequested(targetState)` and `dismissRequested()` let content request an
 action from a future controller; the template does not change state itself.
 Optional `compactSize`, `normalSize`, and `expandedSize` expose outer-size hints
@@ -65,6 +68,11 @@ compact, 140 px normal for the test), so icons stay beside the label rather
 than at screen edges. The background fills the bar.
 Set the preset back to `"clock"` afterward.
 The test labels are diagnostic content, not Figma designs.
+The expanded test demonstrates notification `27:1268` using `NotificationContent`
+and `NotificationButton` in `components/notification/`: reference title/body, a 48 px image extracted from the
+local `.fig`, and two action buttons. Close goes to compact (or normal on notch);
+Open App logs a diagnostic action and returns to normal without launching an app.
+Expanded content handles its own actions instead of the test's click-to-cycle.
 
 `animations/PresetTransition.qml` defines a reusable spring: spring 4,
 damping 0.4, mass 0.8, epsilon 0.25. Pill and notch apply it to their inner
