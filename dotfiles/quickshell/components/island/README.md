@@ -60,7 +60,9 @@ Click to cycle normal (`Test preset`), expanded (`Expanded`), compact (centered 
 back to normal. Pill resizes to compact 36×36, normal 140×36,
 and expanded 360×122. Notch disables compact, cycling only normal and expanded.
 Top bar disables expanded, cycling only compact and normal at a fixed 36 px height
-and full screen width.
+and full screen width. Its centered content area uses the preset width (36 px
+compact, 140 px normal for the test), so icons stay beside the label rather
+than at screen edges. The background fills the bar.
 Set the preset back to `"clock"` afterward.
 The test labels are diagnostic content, not Figma designs.
 

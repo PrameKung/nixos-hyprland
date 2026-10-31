@@ -29,12 +29,22 @@ PanelWindow {
         when: root.presetItem !== null
     }
 
-    Loader {
-        id: contentLoader
-        anchors.fill: parent
-        anchors.margins: Geometry.topBarContentInset
-        sourceComponent: root.contentComponent
-        clip: true
+    Item {
+        id: contentArea
+        anchors.centerIn: parent
+        width: Math.min(parent.width,
+            root.presetItem && root.presetItem.preferredSurfaceSize.width > 0
+                ? root.presetItem.preferredSurfaceSize.width
+                : Geometry.topBarNormalContentWidth)
+        height: parent.height
+
+        Loader {
+            id: contentLoader
+            anchors.fill: parent
+            anchors.margins: Geometry.topBarContentInset
+            sourceComponent: root.contentComponent
+            clip: true
+        }
     }
 
     Rectangle {

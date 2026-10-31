@@ -32,6 +32,7 @@ QtObject {
     readonly property int notchBorderWidth: 1
     readonly property int notchContentInset: 7
     readonly property int topBarHeight: 36
+    readonly property int topBarNormalContentWidth: 140
     readonly property int topBarDividerWidth: 1
     readonly property int topBarContentInset: 7
 
