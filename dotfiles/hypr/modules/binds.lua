@@ -1,7 +1,7 @@
 local mod = "SUPER"
 
 hl.bind(mod .. " + RETURN", hl.dsp.exec_cmd("kitty"))
-hl.bind(mod .. " + D", hl.dsp.exec_cmd("qs ipc call launcher toggle"))
+hl.bind(mod .. " + D", hl.dsp.exec_cmd("qs ipc call islandSearch toggle"))
 hl.bind(mod .. " + E", hl.dsp.exec_cmd("uwsm app -- org.gnome.Nautilus.desktop"))
 hl.bind(mod .. " + Q", hl.dsp.window.close())
 hl.bind(mod .. " + F", hl.dsp.window.fullscreen({ action = "toggle" }))
