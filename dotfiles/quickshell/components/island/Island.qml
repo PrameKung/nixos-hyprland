@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import "."
 import "presets" as Presets
 import "styles" as Styles
@@ -51,6 +52,21 @@ Scope {
                 property: "requestedState"
                 value: Services.IslandController.currentState
                 when: styleLoader.item !== null && styleLoader.item.presetItem !== null
+            }
+
+            // Hyprland clears this popup grab on an outside click. Release
+            // the keyboard by dismissing the preset rather than holding an
+            // exclusive layer-shell keyboard focus over the clicked app.
+            HyprlandFocusGrab {
+                windows: styleLoader.item ? [styleLoader.item] : []
+                active: styleLoader.item !== null && styleLoader.item.presetItem !== null
+                    && styleLoader.item.presetItem.wantsKeyboardFocus
+                    && styleLoader.modelData.name === Quickshell.screens[0]?.name
+                onCleared: {
+                    if (styleLoader.item && styleLoader.item.presetItem
+                        && styleLoader.item.presetItem.wantsKeyboardFocus)
+                        styleLoader.item.presetItem.dismissRequested();
+                }
             }
 
             Connections {

@@ -28,8 +28,9 @@ PanelWindow {
         right: true
     }
     exclusiveZone: Geometry.notchHeight
-    focusable: presetItem !== null && presetItem.wantsKeyboardFocus
+    WlrLayershell.keyboardFocus: presetItem !== null && presetItem.wantsKeyboardFocus
         && (!presetItem.targetScreen || presetItem.targetScreen.name === Quickshell.screens[0]?.name)
+            ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     Binding {
         target: root.presetItem

@@ -31,8 +31,9 @@ PanelWindow {
     }
     margins.top: Geometry.pillTopMargin
     exclusiveZone: Geometry.pillCompactHeight
-    focusable: presetItem !== null && presetItem.wantsKeyboardFocus
+    WlrLayershell.keyboardFocus: presetItem !== null && presetItem.wantsKeyboardFocus
         && (!presetItem.targetScreen || presetItem.targetScreen.name === Quickshell.screens[0]?.name)
+            ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     mask: Region {
         item: surface
