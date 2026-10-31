@@ -7,14 +7,49 @@ import "presets" as Presets
 import "styles" as Styles
 
 Scope {
-    Variants {
-        // Other presentation styles will supply their own windows when added.
-        model: Settings.presentationStyle === "pill" ? Quickshell.screens : []
+    id: root
 
-        Styles.Pill {
+    readonly property var styleComponents: ({
+        pill: pillStyle,
+        notch: notchStyle,
+        topbar: topBarStyle
+    })
+
+    Variants {
+        model: Quickshell.screens
+
+        Loader {
+            id: styleLoader
             required property var modelData
 
-            screen: modelData
+            sourceComponent: root.styleComponents[Settings.presentationStyle]
+
+            Binding {
+                target: styleLoader.item
+                property: "screen"
+                value: styleLoader.modelData
+                when: styleLoader.status === Loader.Ready
+            }
+        }
+    }
+
+    Component {
+        id: pillStyle
+        Styles.Pill {
+            contentComponent: Settings.defaultPreset === "clock" ? clockPreset : null
+        }
+    }
+
+    Component {
+        id: notchStyle
+        Styles.Notch {
+            contentComponent: Settings.defaultPreset === "clock" ? clockPreset : null
+        }
+    }
+
+    Component {
+        id: topBarStyle
+        Styles.TopBar {
             contentComponent: Settings.defaultPreset === "clock" ? clockPreset : null
         }
     }

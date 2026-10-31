@@ -10,14 +10,14 @@ PanelWindow {
     // The caller supplies the screen and preset; this style owns the surface.
     property Component contentComponent
     property int compactWidth: Geometry.pillCompactWidth
-    readonly property Item contentItem: contentLoader.item
+    readonly property QtObject presetItem: contentLoader.item
 
     implicitWidth: compactWidth
     implicitHeight: Geometry.pillCompactHeight
     color: "transparent"
     anchors.top: true
     margins.top: Geometry.pillTopMargin
-    exclusionMode: ExclusionMode.Ignore
+    exclusiveZone: Geometry.pillCompactHeight
     focusable: false
 
     mask: Region {

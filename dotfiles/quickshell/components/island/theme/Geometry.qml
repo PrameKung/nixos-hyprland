@@ -3,7 +3,7 @@ pragma Singleton
 import QtQuick
 
 QtObject {
-    // Logical pixels. Pill presentation only; not notch or top-bar geometry.
+    // Logical pixels. Pill measurements come from Figma.
     // Figma 1:6: all five base compact variants.
     readonly property int pillCompactWidth: 140
     readonly property int pillCompactHeight: 36
@@ -23,4 +23,14 @@ QtObject {
 
     // Figma monitor previews 1:2 and 1:3.
     readonly property int pillTopMargin: 8
+
+    // User-approved concepts; these styles have no Figma reference.
+    readonly property int notchCompactWidth: 140
+    readonly property int notchHeight: 36
+    readonly property int notchBottomRadius: 18
+    readonly property int notchBorderWidth: 1
+    readonly property int notchContentInset: 7
+    readonly property int topBarHeight: 36
+    readonly property int topBarDividerWidth: 1
+    readonly property int topBarContentInset: 7
 }

@@ -5,7 +5,7 @@ Island entry point and shared components, instantiated by `shell.qml`.
 ```text
 island/
 ├── Island.qml     # Per-screen setup using the selected style and preset
-├── Settings.qml   # In-memory preferences and defaults
+├── Settings.qml   # Reads and watches the root settings.json
 ├── qmldir         # Settings singleton registration
 ├── components/    # Shared content primitives: labels, buttons, tiles, inputs
 ├── presets/       # Clock, workspace, notification, volume, search, power, wallpaper
@@ -16,7 +16,7 @@ island/
 
 Reuse the shared icons in `../../assets/icons/` at the Quickshell root.
 
-Keep the future `Island.qml` entry point at this directory's root. Reuse presets
+Keep the `Island.qml` entry point at this directory's root. Reuse presets
 across presentation styles. Import `theme` explicitly to use `Colors` and
 `Typography`; from a preset, use `import "../theme"`. Assign a role directly,
 for example `font: Typography.compactLabel` and `color: Colors.textPrimary`.
@@ -27,10 +27,11 @@ Follow the repository's `AGENTS.md` for Figma references and visual validation.
 
 Import the Island directory to access `Settings.presentationStyle` (`pill`,
 `notch`, or `topbar`) and `Settings.defaultPreset` (currently `clock` only).
-Invalid values reset to defaults. Preferences reset on shell restart; there is
-no settings app or persistence service yet.
-The root `settings.json` defines the initial stored preferences, but is not yet
-connected to `Settings.qml`.
+Edit the root `settings.json` to change these preferences. `Settings.qml` reads
+its `island` section and watches for file changes. Missing fields use defaults;
+invalid JSON, unsupported versions, or invalid values retain the last valid
+preferences and expose `Settings.errorMessage`. Startup defaults are pill/clock.
+The reader never writes the file. No settings app is implemented.
 `presets/Clock.qml` provides a live, minute-updating 12-hour clock label based on
 Figma `14:215`. The host style supplies its bounds, padding, and surface. It is
 loaded by `Island.qml`.
@@ -38,15 +39,24 @@ loaded by `Island.qml`.
 `styles/Pill.qml` provides the compact panel window with a rounded input region.
 Set its `screen` and `contentComponent` (for example `Component { Clock {} }`).
 It defaults to 140×36 and an 8 px top margin from previews `1:2` and `1:3`.
+Its exclusive zone is 36 px; the compositor accounts for the 8 px top margin.
 `compactWidth` allows variant-specific widths. Expanded panels and two-Island
 grouping are not implemented yet.
 
-`Island.qml` creates one pill per connected screen and loads the clock preset
+`Island.qml` creates one selected style per connected screen and loads the clock preset
 from `Settings.defaultPreset`. Screen changes update the instances automatically.
-Selecting notch or topbar currently creates no windows because those styles are
-not implemented. `shell.qml` imports this directory and instantiates `Island {}`.
+Changing `Settings.presentationStyle` replaces each screen's window.
+`shell.qml` imports this directory and instantiates `Island {}`.
+
+Notch and top bar are user-approved concepts, not Figma implementations.
+`styles/Notch.qml` is 140×36, attached at top center, with square top corners,
+18 px bottom corners, a black surface, and a 1 px outline. It reserves 36 px of
+desktop space. `styles/TopBar.qml` spans the screen at 36 px high with square corners,
+a black surface, and a 1 px bottom divider. It reserves 36 px of desktop space.
+Both use a centered clock and 7 px content insets. Their constants are separate
+from the pill measurements in `Geometry.qml`.
 
 `Geometry` contains compact pill measurements from Figma `1:6` and grouping
 measurements from `14:138`, in logical pixels. Its `pill` prefix limits those
 values to that presentation. The content inset includes padding plus the border;
-do not add the border a second time. Notch/top-bar geometry is not defined yet.
+do not add the border a second time.
