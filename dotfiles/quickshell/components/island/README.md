@@ -177,7 +177,7 @@ Pill and notch support expanded search. Topbar retains its no-expanded policy,
 so its IPC open returns false. `appsearch` can also be selected as the default
 preset in `settings.json`; click its normal label to expand on pill/notch.
 Only the first screen's expanded search requests keyboard focus.
-The separate existing launcher and its IPC/keybindings remain available.
+Hyprland's Super+D binding toggles this search through `islandSearch` IPC.
 
 Figma MCP was rate-limited during implementation; geometry follows the inspected
 measurements in `AGENTS.md`. Exact placeholder copy and a fresh visual comparison
