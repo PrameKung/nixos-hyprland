@@ -70,15 +70,18 @@ top bar excludes expanded. Style changes normalize unavailable states to normal.
 `currentPreset`, `currentState`, and `isTransient` expose runtime status.
 Island binds every screen's preset to this state and routes `stateRequested`
 and `dismissRequested` signals to the controller. The test preset therefore
-requires a host handling its signals. Queueing, priority, and system event
-sources are not implemented yet; the handler never edits user settings.
+requires a host handling its signals. Queueing and priority are not implemented
+yet; the handler never edits user settings.
 
 `presets/Workspace.qml` follows Figma `14:529` with a centered Inter 14 px Bold
 label such as `Workspace 4`. `WorkspaceSource` reads the active workspace for
 each preset's screen from Hyprland, using its name for named workspaces. Without
 a screen it follows the focused workspace. Set `island.defaultPreset` to
 `"workspace"`, or call `IslandController.showPreset("workspace", "normal", 2000)`.
-Workspace changes update the visible label; automatic popups are not enabled.
+Hyprland `workspacev2` events show the workspace preset for two seconds, then
+return to the configured default. Repeated changes restart the timeout.
+Expanded panels are preserved. The event is shared across screens; each screen
+continues to show its own workspace. Initial monitor loading does not show a popup.
 
 For diagnostics, set `island.defaultPreset` to `"test"` in `settings.json`.
 Click to cycle normal (`Test preset`), expanded (`Expanded`), compact (centered icon), and
