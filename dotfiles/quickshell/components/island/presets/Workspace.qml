@@ -14,8 +14,8 @@ Preset {
         : "Workspace " + (workspace.id > 0 ? workspace.id : workspace.name)
 
     normalContent: Component {
-        Text {
-            text: root.label
+        FadingText {
+            value: root.label
             textFormat: Text.PlainText
             font: Typography.compactLabel
             color: Colors.textPrimary

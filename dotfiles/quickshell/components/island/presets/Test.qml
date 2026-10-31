@@ -41,8 +41,8 @@ Preset {
     }
 
     normalContent: Component {
-        Text {
-            text: "Test preset"
+        FadingText {
+            value: "Test preset"
             font: Typography.compactLabel
             color: Colors.textPrimary
             horizontalAlignment: Text.AlignHCenter

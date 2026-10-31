@@ -8,8 +8,8 @@ import "../theme"
 Preset {
     // Figma 14:215: clock currently supports only the normal label state.
     normalContent: Component {
-        Text {
-            text: Qt.formatDateTime(clock.date, "h:mm AP")
+        FadingText {
+            value: Qt.formatDateTime(clock.date, "h:mm AP")
             textFormat: Text.PlainText
             font: Typography.compactLabel
             color: Colors.textPrimary
