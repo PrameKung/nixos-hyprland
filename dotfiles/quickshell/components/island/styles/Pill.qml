@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import "../theme"
+import "../animations"
 
 PanelWindow {
     id: root
@@ -14,12 +15,19 @@ PanelWindow {
     property int compactWidth: Geometry.pillCompactWidth
     readonly property QtObject presetItem: contentLoader.item
 
-    implicitWidth: presetItem && presetItem.preferredSurfaceSize.width > 0
+    readonly property real targetWidth: presetItem && presetItem.preferredSurfaceSize.width > 0
         ? presetItem.preferredSurfaceSize.width : compactWidth
-    implicitHeight: presetItem && presetItem.preferredSurfaceSize.height > 0
+    readonly property real targetHeight: presetItem && presetItem.preferredSurfaceSize.height > 0
         ? presetItem.preferredSurfaceSize.height : Geometry.pillCompactHeight
+    // Stable transparent backing permits spring overshoot without clipping.
+    // The input mask below restricts interaction to the visible surface.
+    implicitHeight: screen ? screen.height - Geometry.pillTopMargin : targetHeight
     color: "transparent"
-    anchors.top: true
+    anchors {
+        top: true
+        left: true
+        right: true
+    }
     margins.top: Geometry.pillTopMargin
     exclusiveZone: Geometry.pillCompactHeight
     focusable: false
@@ -31,7 +39,14 @@ PanelWindow {
 
     Rectangle {
         id: surface
-        anchors.fill: parent
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        implicitWidth: root.targetWidth
+        width: implicitWidth
+        implicitHeight: root.targetHeight
+        height: implicitHeight
+        Behavior on implicitWidth { PresetTransition {} }
+        Behavior on implicitHeight { PresetTransition {} }
         color: Colors.islandBg
         border.color: Colors.islandBorder
         border.width: Geometry.pillBorderWidth

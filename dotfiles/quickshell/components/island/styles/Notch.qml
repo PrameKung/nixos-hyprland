@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import "../theme"
+import "../animations"
 
 PanelWindow {
     id: root
@@ -13,12 +14,18 @@ PanelWindow {
     property int compactWidth: Geometry.notchCompactWidth
     readonly property QtObject presetItem: contentLoader.item
 
-    implicitWidth: presetItem && presetItem.preferredSurfaceSize.width > 0
+    readonly property real targetWidth: presetItem && presetItem.preferredSurfaceSize.width > 0
         ? presetItem.preferredSurfaceSize.width : compactWidth
-    implicitHeight: presetItem && presetItem.preferredSurfaceSize.height > 0
+    readonly property real targetHeight: presetItem && presetItem.preferredSurfaceSize.height > 0
         ? presetItem.preferredSurfaceSize.height : Geometry.notchHeight
+    // Keep the backing window stable; only the masked surface receives input.
+    implicitHeight: screen ? screen.height : targetHeight
     color: "transparent"
-    anchors.top: true
+    anchors {
+        top: true
+        left: true
+        right: true
+    }
     exclusiveZone: Geometry.notchHeight
     focusable: false
 
@@ -39,7 +46,14 @@ PanelWindow {
 
     Rectangle {
         id: surface
-        anchors.fill: parent
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        implicitWidth: root.targetWidth
+        width: implicitWidth
+        implicitHeight: root.targetHeight
+        height: implicitHeight
+        Behavior on implicitWidth { PresetTransition {} }
+        Behavior on implicitHeight { PresetTransition {} }
         color: Colors.islandBg
         border.color: Colors.islandBorder
         border.width: Geometry.notchBorderWidth

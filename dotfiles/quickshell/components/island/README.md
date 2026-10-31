@@ -7,6 +7,7 @@ island/
 ├── Island.qml     # Per-screen setup using the selected style and preset
 ├── Settings.qml   # Reads and watches the root settings.json
 ├── qmldir         # Settings singleton registration
+├── animations/    # Reusable geometry spring
 ├── components/    # Shared content primitives: labels, buttons, tiles, inputs
 ├── presets/       # Clock, workspace, notification, volume, search, power, wallpaper
 ├── styles/        # Pill, notch, and full-width top-bar surfaces and positioning
@@ -51,15 +52,21 @@ Controller integration and production expanded panel layouts remain future work.
 
 For diagnostics, set `island.defaultPreset` to `"test"` in `settings.json`.
 Click to cycle normal (`Test preset`), expanded (`Expanded`), compact (`T`), and
-back to normal. Pill resizes instantly to compact 36×36, normal 140×36,
+back to normal. Pill resizes to compact 36×36, normal 140×36,
 and expanded 360×122. Notch disables compact, cycling only normal and expanded.
 Top bar disables expanded, cycling only compact and normal at a fixed 36 px height
 and full screen width.
 Set the preset back to `"clock"` afterward.
 The test labels are diagnostic content, not Figma designs.
 
-No animations are applied. All styles' exclusive zones stay at 36 px during
-expansion.
+`animations/PresetTransition.qml` defines a reusable spring: spring 4,
+damping 0.4, mass 0.8, epsilon 0.25. Pill and notch apply it to their inner
+surface's implicit width and height, following the approach in commit `6c68b17`.
+Their transparent windows span the available screen; the input mask follows only the centered visible
+surface, keeping transparent space outside it available to applications.
+Both dimensions use the same spring; top bar stays fixed. All styles' exclusive zones stay
+at 36 px during expansion.
+Hyprland's Island layer animation remains disabled.
 
 `styles/Pill.qml` provides the compact panel window with a rounded input region.
 Set its `screen` and `contentComponent` (for example `Component { Clock {} }`).
