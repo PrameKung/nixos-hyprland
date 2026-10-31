@@ -28,7 +28,8 @@ PanelWindow {
         right: true
     }
     exclusiveZone: Geometry.notchHeight
-    focusable: false
+    focusable: presetItem !== null && presetItem.wantsKeyboardFocus
+        && (!presetItem.targetScreen || presetItem.targetScreen.name === Quickshell.screens[0]?.name)
 
     Binding {
         target: root.presetItem
@@ -123,7 +124,8 @@ PanelWindow {
         Loader {
             id: contentLoader
             anchors.fill: parent
-            anchors.margins: Geometry.notchContentInset
+            anchors.margins: root.presetItem && root.presetItem.effectiveState === "expanded"
+                ? Geometry.pillExpandedContentInset : Geometry.notchContentInset
             sourceComponent: root.contentComponent
             clip: true
         }

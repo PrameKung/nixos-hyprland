@@ -31,7 +31,8 @@ PanelWindow {
     }
     margins.top: Geometry.pillTopMargin
     exclusiveZone: Geometry.pillCompactHeight
-    focusable: false
+    focusable: presetItem !== null && presetItem.wantsKeyboardFocus
+        && (!presetItem.targetScreen || presetItem.targetScreen.name === Quickshell.screens[0]?.name)
 
     mask: Region {
         item: surface

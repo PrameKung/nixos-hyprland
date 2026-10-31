@@ -6,6 +6,7 @@ import "../theme"
 Item {
     id: root
 
+    property bool wantsKeyboardFocus: false
     property string requestedState: "normal"
     property var targetScreen: null
     property Component compactContent

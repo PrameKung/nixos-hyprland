@@ -152,3 +152,33 @@ Notification-specific measurements live in
 measurements from `14:138`, in logical pixels. Its `pill` prefix limits those
 values to that presentation. The content inset includes padding plus the border;
 do not add the border a second time.
+
+### Application search
+
+The `appsearch` preset supports the expanded app-search layout (`52:149`,
+result rows `70:175`): 480×334 in pill mode, five visible 48 px results,
+Inter text, and the existing search SVG. Results come from Quickshell's
+`DesktopEntries`, match all query words against names, descriptions and keywords,
+and launch through the desktop entry's `execute()` method.
+
+With this configuration running, open or toggle it using:
+
+```sh
+qs ipc call islandSearch open
+qs ipc call islandSearch toggle
+```
+
+For a shell launched from another path, add `-p /path/to/quickshell` after `ipc`.
+Type to filter, use Up/Down or Tab/Shift+Tab to select, Enter to launch, and
+Escape to dismiss. Hover and clicking also select/launch. Opening clears the
+previous query; workspace popups do not replace expanded search.
+
+Pill and notch support expanded search. Topbar retains its no-expanded policy,
+so its IPC open returns false. `appsearch` can also be selected as the default
+preset in `settings.json`; click its normal label to expand on pill/notch.
+Only the first screen's expanded search requests keyboard focus.
+The separate existing launcher and its IPC/keybindings remain available.
+
+Figma MCP was rate-limited during implementation; geometry follows the inspected
+measurements in `AGENTS.md`. Exact placeholder copy and a fresh visual comparison
+remain unverified. App icons and descriptions use installed desktop entry data.

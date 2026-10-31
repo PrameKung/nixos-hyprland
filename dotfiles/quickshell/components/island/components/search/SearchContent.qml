@@ -1,0 +1,100 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Effects
+import QtQuick.Layouts
+import QtQuick.Controls.Basic
+import Quickshell
+import "../../theme"
+import "../../services" as Services
+
+ColumnLayout {
+    id: root
+    signal dismissed()
+    spacing: 0
+    function resetSelection(): void {
+        results.currentIndex = results.count > 0 ? 0 : -1;
+        results.positionViewAtBeginning();
+    }
+    function launch(): void {
+        if (Services.ApplicationSearch.launch(results.currentIndex))
+            root.dismissed();
+    }
+    function moveSelection(delta: int): void {
+        if (!results.count) return;
+        results.currentIndex = Math.max(0, Math.min(results.count - 1,
+            results.currentIndex + delta));
+        results.positionViewAtIndex(results.currentIndex, ListView.Contain);
+    }
+    RowLayout {
+        Layout.fillWidth: true
+        Layout.preferredHeight: SearchGeometry.inputHeight
+        Layout.maximumHeight: SearchGeometry.inputHeight
+        Layout.minimumHeight: SearchGeometry.inputHeight
+        spacing: SearchGeometry.contentGap
+        Image {
+            Layout.preferredWidth: SearchGeometry.searchIconSize
+            Layout.preferredHeight: SearchGeometry.searchIconSize
+            source: "../../../../assets/icons/search 1.svg"
+            fillMode: Image.PreserveAspectFit
+            layer.enabled: true
+            layer.effect: MultiEffect { colorization: 1; colorizationColor: Colors.iconMuted }
+        }
+        TextField {
+            id: search
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            padding: 0
+            font: Typography.searchInput
+            color: Colors.textMuted
+            placeholderText: "Search apps and commands..."
+            placeholderTextColor: Colors.textMuted
+            background: Item {}
+            selectByMouse: true
+            text: Services.ApplicationSearch.query
+            onTextEdited: Services.ApplicationSearch.query = text
+            onAccepted: root.launch()
+            Keys.onDownPressed: root.moveSelection(1)
+            Keys.onUpPressed: root.moveSelection(-1)
+            Keys.onEscapePressed: root.dismissed()
+            Keys.onTabPressed: root.moveSelection(1)
+            Keys.onBacktabPressed: root.moveSelection(-1)
+            Component.onCompleted: Qt.callLater(() => search.forceActiveFocus())
+        }
+    }
+    Item { Layout.preferredHeight: SearchGeometry.dividerGap }
+    Rectangle {
+        Layout.fillWidth: true
+        Layout.preferredHeight: SearchGeometry.dividerHeight
+        color: Colors.divider
+    }
+    Item { Layout.preferredHeight: SearchGeometry.resultsGap }
+    ListView {
+        id: results
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        clip: true
+        spacing: SearchGeometry.rowGap
+        model: ScriptModel {
+            values: Services.ApplicationSearch.results
+            // Reset after ListView has consumed the new model, including
+            // replacements that leave the number of results unchanged.
+            onValuesChanged: Qt.callLater(root.resetSelection)
+        }
+        currentIndex: -1
+        boundsBehavior: Flickable.StopAtBounds
+        onCountChanged: root.resetSelection()
+        Component.onCompleted: Qt.callLater(root.resetSelection)
+        delegate: SearchResult {
+            required property var modelData
+            required property int index
+            width: results.width
+            entry: modelData
+            selected: index === results.currentIndex
+            onHovered: results.currentIndex = index
+            onActivated: {
+                results.currentIndex = index;
+                root.launch();
+            }
+        }
+    }
+}

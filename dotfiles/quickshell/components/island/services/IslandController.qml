@@ -1,6 +1,7 @@
 pragma Singleton
 
 import QtQuick
+import Quickshell.Io
 import ".." as Island
 
 QtObject {
@@ -22,6 +23,8 @@ QtObject {
             return false;
         if (state === "normal")
             return true;
+        if (preset === "appsearch")
+            return state === "expanded" && Island.Settings.presentationStyle !== "topbar";
         if (preset !== "test")
             return false;
         return state === "compact" ? Island.Settings.presentationStyle !== "notch"
@@ -56,6 +59,25 @@ QtObject {
         dismissal.stop();
         runtime.state = "normal";
         runtime.preset = "";
+    }
+
+    readonly property IpcHandler searchIpc: IpcHandler {
+        target: "islandSearch"
+        function open(): bool {
+            if (!root.supportsState("appsearch", "expanded")) return false;
+            ApplicationSearch.query = "";
+            return root.showPreset("appsearch", "expanded");
+        }
+        function close(): void {
+            if (root.currentPreset === "appsearch") root.dismiss();
+        }
+        function toggle(): bool {
+            if (root.currentPreset === "appsearch" && root.currentState === "expanded") {
+                root.dismiss();
+                return true;
+            }
+            return open();
+        }
     }
 
     readonly property Timer dismissal: Timer {

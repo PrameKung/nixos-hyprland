@@ -1,0 +1,3 @@
+singleton SearchGeometry 1.0 SearchGeometry.qml
+SearchContent 1.0 SearchContent.qml
+SearchResult 1.0 SearchResult.qml

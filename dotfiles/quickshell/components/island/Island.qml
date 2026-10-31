@@ -18,7 +18,8 @@ Scope {
     readonly property var presetComponents: ({
         clock: clockPreset,
         test: testPreset,
-        workspace: workspacePreset
+        workspace: workspacePreset,
+        appsearch: appSearchPreset
     })
     readonly property Component selectedPreset: presetComponents[Services.IslandController.currentPreset]
 
@@ -95,6 +96,11 @@ Scope {
         id: workspacePreset
 
         Presets.Workspace {}
+    }
+
+    Component {
+        id: appSearchPreset
+        Presets.AppSearch {}
     }
 
     Component {
