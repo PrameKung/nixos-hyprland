@@ -1,7 +1,7 @@
 {
   "version": 1,
   "island": {
-    "presentationStyle": "pill",
+    "presentationStyle": "notch",
     "defaultPreset": "clock",
     "workspaceDisplayDurationMs": 1000
   }

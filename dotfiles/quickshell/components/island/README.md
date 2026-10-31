@@ -133,7 +133,8 @@ Changing `Settings.presentationStyle` replaces each screen's window.
 `shell.qml` imports this directory and instantiates `Island {}`.
 
 Notch and top bar are user-approved concepts, not Figma implementations.
-`styles/Notch.qml` is 140×36, attached at top center, with square top corners,
+`styles/Notch.qml` has a 140×36 body attached at top center, with approved 12 px
+outward curves joining the screen edge (adding 12 px on each side at the top),
 18 px bottom corners, a black surface, and a 1 px outline. It reserves 36 px of
 desktop space. `styles/TopBar.qml` spans the screen at 36 px high by default with square corners,
 a black surface, and a 1 px bottom divider. It reserves 36 px of desktop space.

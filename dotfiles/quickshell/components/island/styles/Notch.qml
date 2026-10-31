@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Shapes
 import Quickshell
 import Quickshell.Wayland
 import "../theme"
@@ -37,14 +38,37 @@ PanelWindow {
     }
 
     mask: Region {
-        item: surface
-        topLeftRadius: 0
-        topRightRadius: 0
-        bottomLeftRadius: Geometry.notchBottomRadius
-        bottomRightRadius: Geometry.notchBottomRadius
+        Region {
+            item: surface
+            bottomLeftRadius: Geometry.notchBottomRadius
+            bottomRightRadius: Geometry.notchBottomRadius
+        }
+        Region {
+            x: surface.x - Geometry.notchTopCurveRadius
+            width: Geometry.notchTopCurveRadius
+            height: Geometry.notchTopCurveRadius
+            Region {
+                x: -Geometry.notchTopCurveRadius
+                width: 2 * Geometry.notchTopCurveRadius
+                height: 2 * Geometry.notchTopCurveRadius
+                shape: RegionShape.Ellipse
+                intersection: Intersection.Subtract
+            }
+        }
+        Region {
+            x: surface.x + surface.width
+            width: Geometry.notchTopCurveRadius
+            height: Geometry.notchTopCurveRadius
+            Region {
+                width: 2 * Geometry.notchTopCurveRadius
+                height: 2 * Geometry.notchTopCurveRadius
+                shape: RegionShape.Ellipse
+                intersection: Intersection.Subtract
+            }
+        }
     }
 
-    Rectangle {
+    Item {
         id: surface
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
@@ -54,13 +78,46 @@ PanelWindow {
         height: implicitHeight
         Behavior on implicitWidth { PresetTransition {} }
         Behavior on implicitHeight { PresetTransition {} }
-        color: Colors.islandBg
-        border.color: Colors.islandBorder
-        border.width: Geometry.notchBorderWidth
-        topLeftRadius: 0
-        topRightRadius: 0
-        bottomLeftRadius: Geometry.notchBottomRadius
-        bottomRightRadius: Geometry.notchBottomRadius
+
+        Shape {
+            id: outline
+            x: -Geometry.notchTopCurveRadius
+            width: surface.width + 2 * Geometry.notchTopCurveRadius
+            height: surface.height
+            readonly property real curve: Geometry.notchTopCurveRadius
+            readonly property real bottomRadius: Math.min(Geometry.notchBottomRadius,
+                surface.width / 2, Math.max(0, height - curve))
+
+            ShapePath {
+                fillColor: Colors.islandBg
+                strokeColor: Colors.islandBorder
+                strokeWidth: Geometry.notchBorderWidth
+                startX: 0
+                startY: 0
+                PathLine { x: outline.width; y: 0 }
+                PathArc {
+                    x: outline.width - outline.curve; y: outline.curve
+                    radiusX: outline.curve; radiusY: outline.curve
+                    direction: PathArc.Counterclockwise
+                }
+                PathLine { x: outline.width - outline.curve; y: outline.height - outline.bottomRadius }
+                PathArc {
+                    x: outline.width - outline.curve - outline.bottomRadius; y: outline.height
+                    radiusX: outline.bottomRadius; radiusY: outline.bottomRadius
+                }
+                PathLine { x: outline.curve + outline.bottomRadius; y: outline.height }
+                PathArc {
+                    x: outline.curve; y: outline.height - outline.bottomRadius
+                    radiusX: outline.bottomRadius; radiusY: outline.bottomRadius
+                }
+                PathLine { x: outline.curve; y: outline.curve }
+                PathArc {
+                    x: 0; y: 0
+                    radiusX: outline.curve; radiusY: outline.curve
+                    direction: PathArc.Counterclockwise
+                }
+            }
+        }
 
         Loader {
             id: contentLoader

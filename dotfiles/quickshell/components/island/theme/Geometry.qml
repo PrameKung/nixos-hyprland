@@ -42,6 +42,7 @@ QtObject {
     readonly property int notchCompactWidth: 140
     readonly property int notchHeight: 36
     readonly property int notchBottomRadius: 18
+    readonly property int notchTopCurveRadius: 18
     readonly property int notchBorderWidth: 1
     readonly property int notchContentInset: 7
     readonly property int topBarHeight: 36
