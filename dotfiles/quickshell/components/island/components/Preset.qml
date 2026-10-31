@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "../theme"
 
 Item {
     id: root
@@ -9,6 +10,11 @@ Item {
     property Component compactContent
     property Component normalContent
     property Component expandedContent
+    property Component leftIcon
+    property Component rightIcon
+    property bool centerLeftIcon: false
+    readonly property Item leftIconItem: leftIconLoader.item
+    readonly property Item rightIconItem: rightIconLoader.item
     property bool compactEnabled: true
     property bool expandedEnabled: true
     // Optional outer-size hints for floating styles; zero uses style defaults.
@@ -44,12 +50,37 @@ Item {
     }
 
     // Preferred content size only. Hosts supply surface geometry and padding.
-    implicitWidth: preferredSurfaceSize.width > 0 ? 0 : contentItem ? contentItem.implicitWidth : 0
-    implicitHeight: preferredSurfaceSize.height > 0 ? 0 : contentItem ? contentItem.implicitHeight : 0
+    implicitWidth: preferredSurfaceSize.width > 0 ? 0
+        : (contentItem ? contentItem.implicitWidth : 0)
+            + leftIconLoader.width + rightIconLoader.width
+    implicitHeight: preferredSurfaceSize.height > 0 ? 0
+        : Math.max(contentItem ? contentItem.implicitHeight : 0,
+            leftIconLoader.height, rightIconLoader.height)
+
+    Loader {
+        id: leftIconLoader
+        anchors.left: root.centerLeftIcon ? undefined : parent.left
+        anchors.horizontalCenter: root.centerLeftIcon ? parent.horizontalCenter : undefined
+        anchors.verticalCenter: parent.verticalCenter
+        width: root.leftIcon ? Geometry.presetIconSize : 0
+        height: width
+        sourceComponent: root.leftIcon
+    }
+
+    Loader {
+        id: rightIconLoader
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        width: root.rightIcon ? Geometry.presetIconSize : 0
+        height: width
+        sourceComponent: root.rightIcon
+    }
 
     Loader {
         id: contentLoader
         anchors.fill: parent
+        anchors.leftMargin: root.centerLeftIcon ? 0 : leftIconLoader.width
+        anchors.rightMargin: rightIconLoader.width
         sourceComponent: root.componentForState(root.effectiveState)
     }
 }

@@ -42,6 +42,11 @@ loaded by `Island.qml`.
 support for that state. Set `requestedState` to select one; `effectiveState`
 falls back to normal, then compact, then expanded when unavailable. With no
 slots, the preset is empty. Only the active slot is instantiated.
+Optional `leftIcon` and `rightIcon` visual Component slots reserve 20×20 px each,
+vertically centered beside the content with no extra gap, as in Figma `1:6`.
+Omitted icons reserve no space. Both slots apply across content states; bind them
+to `effectiveState` if a preset only needs icons in particular states. Supply
+exact shared SVG assets through `Image` components; the template adds no artwork.
 `stateRequested(targetState)` and `dismissRequested()` let content request an
 action from a future controller; the template does not change state itself.
 Optional `compactSize`, `normalSize`, and `expandedSize` expose outer-size hints
@@ -51,7 +56,7 @@ to avoid Loader feedback loops. Clock supplies normal content only.
 Controller integration and production expanded panel layouts remain future work.
 
 For diagnostics, set `island.defaultPreset` to `"test"` in `settings.json`.
-Click to cycle normal (`Test preset`), expanded (`Expanded`), compact (`T`), and
+Click to cycle normal (`Test preset`), expanded (`Expanded`), compact (centered icon), and
 back to normal. Pill resizes to compact 36×36, normal 140×36,
 and expanded 360×122. Notch disables compact, cycling only normal and expanded.
 Top bar disables expanded, cycling only compact and normal at a fixed 36 px height

@@ -10,7 +10,8 @@ QtObject {
     readonly property int pillCompactRadius: 18
     readonly property int pillCompactPadding: 6
     readonly property int pillBorderWidth: 1
-    readonly property int pillIconSize: 20
+    readonly property int presetIconSize: 20
+    readonly property int pillIconSize: presetIconSize
     readonly property int pillIconOnlySize: 36
 
     // Figma padding excludes the inset outline; consumers add it once.
