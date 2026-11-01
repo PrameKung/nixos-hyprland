@@ -6,6 +6,7 @@ hl.bind(mod .. " + E", hl.dsp.exec_cmd("uwsm app -- org.gnome.Nautilus.desktop")
 hl.bind(mod .. " + Q", hl.dsp.window.close())
 hl.bind(mod .. " + F", hl.dsp.window.fullscreen({ action = "toggle" }))
 hl.bind(mod .. " + L", hl.dsp.exec_cmd("qs ipc call lock lock"))
+hl.bind(mod .. " + SUPER_L", hl.dsp.exec_cmd("qs ipc call islandPower toggle"), { release = true })
 hl.bind(mod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mod .. " + P", hl.dsp.window.pseudo({ action = "toggle" }))
 
