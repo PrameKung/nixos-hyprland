@@ -41,7 +41,11 @@ Item {
         active: root.initialized
         visible: root.host !== null
         enabled: visible
-        width: root.host ? root.host.width : root.retainedWidth
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        width: root.host
+            ? (root.host.implicitWidth > 0 ? root.host.implicitWidth : root.host.width)
+            : root.retainedWidth
         height: root.host ? root.host.height : root.retainedHeight
         sourceComponent: Component {
             SearchContent {

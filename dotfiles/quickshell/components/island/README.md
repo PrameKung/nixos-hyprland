@@ -252,6 +252,11 @@ matrix, and Figma visual fidelity were not verified. No live config was installe
 
 ### Resize animation
 
+Power tiles keep their natural row width and stay horizontally centered during
+the morph. Cached search uses its host's preferred content width and centers
+within the animated viewport. This keeps both reveals centered without changing
+the shared preset layout or the alignment of text within either component.
+
 Pill and notch animate width and height using the existing shared spring in
 `animations/PresetTransition.qml`. Search caching retains that motion. The CPU
 figures above were measured with resize animation disabled and do not describe

@@ -31,6 +31,7 @@ FocusScope {
     Component.onCompleted: Qt.callLater(() => root.forceActiveFocus())
 
     Row {
+        anchors.horizontalCenter: parent.horizontalCenter
         spacing: PowerGeometry.gap
         Repeater {
             model: root.actions

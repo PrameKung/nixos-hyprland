@@ -31,6 +31,7 @@ Preset {
     expandedContent: Component {
         Item {
             id: searchHost
+            implicitWidth: root.expandedSize.width - 2 * Geometry.pillExpandedContentInset
             Component.onCompleted: root.contentCache?.attach(searchHost)
             Component.onDestruction: root.contentCache?.detach(searchHost)
             Connections {
