@@ -6,7 +6,7 @@ FocusScope {
     id: root
     signal activated(string action)
     signal dismissed()
-    property int selectedIndex: -1
+    property int selectedIndex: 0
     readonly property var actions: [
         { action: "lock", label: "Lock", icon: "lock 1.svg" },
         { action: "suspend", label: "Suspend", icon: "moon 1.svg" },

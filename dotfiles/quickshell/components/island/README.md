@@ -201,7 +201,7 @@ so opening the menu there returns false.
 
 Left/Right and Tab/Shift+Tab select an action; Enter or Space activates it;
 Escape and outside clicks dismiss. Pointer movement selects and clicking
-activates. No action is selected initially. The exact Figma reference leaves
+activates. Lock is selected initially. The exact Figma reference leaves
 unselected tiles unfilled, overriding the general default-tile color guidance.
 The existing lock, moon, exit, rotate, and power SVGs are reused.
 
