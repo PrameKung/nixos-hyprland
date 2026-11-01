@@ -117,6 +117,8 @@ labels. Bind `value` instead of `text`: changes fade the old label out for 100 m
 replace it, then fade the latest value in for 100 ms, using linear easing.
 New labels fade in. Interrupted changes restart from current opacity and use the
 latest value at the midpoint. Clock, workspace, and the normal test label use it.
+Clock sets `animateChanges: false` so time updates are immediate; its initial
+fade-in remains enabled.
 Destroying a preset still unloads its old label immediately; this is not a
 cross-preset exit transition. Icons and notification controls do not fade.
 
