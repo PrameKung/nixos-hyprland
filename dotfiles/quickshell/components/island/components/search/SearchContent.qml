@@ -49,7 +49,7 @@ ColumnLayout {
             Layout.fillHeight: true
             padding: 0
             font: Typography.searchInput
-            color: Colors.textMuted
+            color: Colors.textPrimary
             placeholderText: "Search apps and commands..."
             placeholderTextColor: Colors.textMuted
             background: Item {}
