@@ -182,3 +182,37 @@ Hyprland's Super+D binding toggles this search through `islandSearch` IPC.
 Figma MCP was rate-limited during implementation; geometry follows the inspected
 measurements in `AGENTS.md`. Exact placeholder copy and a fresh visual comparison
 remain unverified. App icons and descriptions use installed desktop entry data.
+
+### Power menu
+
+Open or toggle the power menu in the running configuration:
+
+```sh
+qs ipc call islandPower open
+qs ipc call islandPower toggle
+qs ipc call islandPower close
+```
+
+For an explicitly selected configuration use `qs ipc -p /path/to/quickshell call
+islandPower open`. The `power` preset can also be selected in `settings.json`;
+click its normal label to expand. Pill uses the 554×122 reference (`81:177`);
+notch uses its existing surface. Topbar keeps its existing no-expanded policy,
+so opening the menu there returns false.
+
+Left/Right and Tab/Shift+Tab select an action; Enter or Space activates it;
+Escape and outside clicks dismiss. Pointer movement selects and clicking
+activates. No action is selected initially. The exact Figma reference leaves
+unselected tiles unfilled, overriding the general default-tile color guidance.
+The existing lock, moon, exit, rotate, and power SVGs are reused.
+
+Lock invokes the shell's existing session lock directly. Suspend calls
+`systemctl suspend` and relies on the configured hypridle before-sleep lock
+hook. Log Out calls `hyprctl dispatch exit`; Reboot and Power Off call
+`systemctl reboot` and `systemctl poweroff`. Activation immediately performs
+the selected action, without a confirmation dialog. No keybindings are changed.
+
+Validation: Quickshell 0.3.0 loaded the preset and controller in an isolated
+offscreen process. Default and selected expanded pill content rendered at
+554×122, DPR 1; the selected render was compared visually with Figma `81:177`.
+Full desktop viewport, notch/topbar, fractional-DPR, focus/input behavior and
+system actions were not tested. No desktop reload was performed.

@@ -20,6 +20,7 @@ Scope {
         clock: clockPreset,
         test: testPreset,
         workspace: workspacePreset,
+        power: powerPreset,
         appsearch: appSearchPreset
     })
     readonly property Component selectedPreset: presetComponents[Services.IslandController.currentPreset]
@@ -117,6 +118,11 @@ Scope {
     Component {
         id: appSearchPreset
         Presets.AppSearch {}
+    }
+
+    Component {
+        id: powerPreset
+        Presets.Power {}
     }
 
     Component {

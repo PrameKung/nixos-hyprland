@@ -1,3 +1,4 @@
 singleton IslandController 1.0 IslandController.qml
 singleton WorkspaceSource 1.0 WorkspaceSource.qml
 singleton ApplicationSearch 1.0 ApplicationSearch.qml
+singleton PowerActions 1.0 PowerActions.qml

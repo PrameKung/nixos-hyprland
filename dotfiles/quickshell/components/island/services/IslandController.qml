@@ -23,7 +23,7 @@ QtObject {
             return false;
         if (state === "normal")
             return true;
-        if (preset === "appsearch")
+        if (preset === "appsearch" || preset === "power")
             return state === "expanded" && Island.Settings.presentationStyle !== "topbar";
         if (preset !== "test")
             return false;
@@ -73,6 +73,21 @@ QtObject {
         }
         function toggle(): bool {
             if (root.currentPreset === "appsearch" && root.currentState === "expanded") {
+                root.dismiss();
+                return true;
+            }
+            return open();
+        }
+    }
+
+    readonly property IpcHandler powerIpc: IpcHandler {
+        target: "islandPower"
+        function open(): bool { return root.showPreset("power", "expanded"); }
+        function close(): void {
+            if (root.currentPreset === "power") root.dismiss();
+        }
+        function toggle(): bool {
+            if (root.currentPreset === "power" && root.currentState === "expanded") {
                 root.dismiss();
                 return true;
             }
