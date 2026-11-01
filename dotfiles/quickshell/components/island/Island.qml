@@ -7,6 +7,7 @@ import "."
 import "presets" as Presets
 import "styles" as Styles
 import "services" as Services
+import "components/search" as Search
 
 Scope {
     id: root
@@ -20,10 +21,9 @@ Scope {
         clock: clockPreset,
         test: testPreset,
         workspace: workspacePreset,
-        power: powerPreset,
-        appsearch: appSearchPreset
+        power: powerPreset
     })
-    readonly property Component selectedPreset: presetComponents[Services.IslandController.currentPreset]
+    readonly property Component selectedPreset: presetComponents[Services.IslandController.currentPreset] ?? null
 
     Variants {
         model: Quickshell.screens
@@ -33,6 +33,26 @@ Scope {
             required property var modelData
 
             sourceComponent: root.styleComponents[Settings.presentationStyle]
+
+            Search.SearchContentCache {
+                id: searchCache
+                // Keep hidden scene-graph resources in this window between opens.
+                parent: styleLoader.item ? styleLoader.item.contentItem : styleLoader
+                keyboardFocusEnabled: styleLoader.modelData.name === Quickshell.screens[0]?.name
+            }
+
+            Component {
+                id: appSearchPreset
+                Presets.AppSearch { contentCache: searchCache }
+            }
+
+            Binding {
+                target: styleLoader.item
+                property: "contentComponent"
+                value: Services.IslandController.currentPreset === "appsearch"
+                    ? appSearchPreset : root.selectedPreset
+                when: styleLoader.status === Loader.Ready
+            }
 
             Binding {
                 target: styleLoader.item
@@ -84,23 +104,17 @@ Scope {
 
     Component {
         id: pillStyle
-        Styles.Pill {
-            contentComponent: root.selectedPreset
-        }
+        Styles.Pill {}
     }
 
     Component {
         id: notchStyle
-        Styles.Notch {
-            contentComponent: root.selectedPreset
-        }
+        Styles.Notch {}
     }
 
     Component {
         id: topBarStyle
-        Styles.TopBar {
-            contentComponent: root.selectedPreset
-        }
+        Styles.TopBar {}
     }
 
     Component {
@@ -113,11 +127,6 @@ Scope {
         id: workspacePreset
 
         Presets.Workspace {}
-    }
-
-    Component {
-        id: appSearchPreset
-        Presets.AppSearch {}
     }
 
     Component {

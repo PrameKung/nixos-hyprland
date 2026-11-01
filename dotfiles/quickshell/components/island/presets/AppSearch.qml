@@ -3,9 +3,11 @@ import QtQuick
 import "../components"
 import "../components/search"
 import "../theme"
+import "../services" as Services
 
 Preset {
     id: root
+    required property SearchContentCache contentCache
     wantsKeyboardFocus: effectiveState === "expanded"
     normalSize: Qt.size(140, 36)
     expandedSize: Qt.size(480, 334)
@@ -27,10 +29,24 @@ Preset {
         }
     }
     expandedContent: Component {
-        SearchContent { onDismissed: root.dismissRequested() }
+        Item {
+            id: searchHost
+            Component.onCompleted: root.contentCache?.attach(searchHost)
+            Component.onDestruction: root.contentCache?.detach(searchHost)
+            Connections {
+                target: root.contentCache
+                function onDismissed() {
+                    if (root.contentCache.host === searchHost)
+                        root.dismissRequested();
+                }
+            }
+        }
     }
     TapHandler {
         enabled: root.effectiveState !== "expanded" && root.expandedEnabled
-        onTapped: root.stateRequested("expanded")
+        onTapped: {
+            Services.ApplicationSearch.query = "";
+            root.stateRequested("expanded");
+        }
     }
 }

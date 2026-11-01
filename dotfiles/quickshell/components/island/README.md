@@ -218,3 +218,40 @@ offscreen process. Default and selected expanded pill content rendered at
 554×122, DPR 1; the selected render was compared visually with Figma `81:177`.
 Full desktop viewport, notch/topbar, fractional-DPR, focus/input behavior and
 system actions were not tested. No desktop reload was performed.
+
+### Search content cache
+
+`Island.qml` owns one lazy `SearchContentCache` per screen and supplies it to
+`AppSearch`. The first expansion loads the search body; later expansions attach
+the same instance to the new preset. Closing parks it invisibly in the window,
+retaining its layout and graphics resources without keyboard focus or input.
+Other presets, including power, still unload normally. Removing a screen releases
+its cache; style changes reuse it. Topbar does not create expanded search content.
+
+IPC and label-click opening clear the query. Each attachment resets selection and
+scroll position and restores input focus on the primary screen. The cached model
+remains bound to `ApplicationSearch.results`, including while hidden. Application
+additions, atomic replacements, and removals update it through `DesktopEntries`.
+Quickshell 0.3.0 watches application directories rather than individual files;
+in-place desktop-file edits may wait for a directory change to refresh.
+
+Two paired Wayland runs, reversing execution order, measured six warmed search
+open/close cycles per implementation: about 397 ms CPU/cycle recreated versus
+153 ms cached (61% lower), with resize animation off and normal clock fades on.
+Power remained uncached; its timings varied between runs. Final PSS differences
+were about 0.4–2.2 MiB in those pairs, not a fixed memory cost.
+
+Runtime checks covered reopening, focus release/restoration, selection/scroll
+reset, filtering, content dismissal, application-list changes, style switches,
+topbar rejection, and rapid open/close. Pill and notch screenshots were inspected
+at 2560×1600, scale 1.25. Actual keyboard events, multiple monitors, the 1× viewport
+matrix, and Figma visual fidelity were not verified. No live config was installed.
+
+### Resize animation
+
+Pill and notch animate width and height using the existing shared spring in
+`animations/PresetTransition.qml`. Search caching retains that motion. The CPU
+figures above were measured with resize animation disabled and do not describe
+the combined animation-plus-cache cost. Topbar and text fades are unchanged.
+Earlier animated diagnostics for input-mask rebuilding, outline rebuilding, and
+smaller backing windows produced no meaningful CPU savings; none were retained.

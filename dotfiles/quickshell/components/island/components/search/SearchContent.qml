@@ -10,8 +10,36 @@ import "../../services" as Services
 ColumnLayout {
     id: root
     signal dismissed()
+    property bool active: true
+    property bool keyboardFocusEnabled: true
     spacing: 0
+    function prepareOpen(): void {
+        if (!active)
+            return;
+        resetSelection();
+        search.deselect();
+        search.cursorPosition = 0;
+        focusInput();
+    }
+    function focusInput(): void {
+        if (active && keyboardFocusEnabled)
+            search.forceActiveFocus();
+    }
+    onActiveChanged: {
+        if (active)
+            Qt.callLater(root.prepareOpen);
+        else if (search)
+            search.focus = false;
+    }
+    onKeyboardFocusEnabledChanged: {
+        if (active && keyboardFocusEnabled)
+            Qt.callLater(root.focusInput);
+        else if (search)
+            search.focus = false;
+    }
+    Component.onCompleted: Qt.callLater(root.prepareOpen)
     function resetSelection(): void {
+        results.cancelFlick();
         results.currentIndex = results.count > 0 ? 0 : -1;
         results.positionViewAtBeginning();
     }
@@ -62,7 +90,6 @@ ColumnLayout {
             Keys.onEscapePressed: root.dismissed()
             Keys.onTabPressed: root.moveSelection(1)
             Keys.onBacktabPressed: root.moveSelection(-1)
-            Component.onCompleted: Qt.callLater(() => search.forceActiveFocus())
         }
     }
     Item { Layout.preferredHeight: SearchGeometry.dividerGap }
