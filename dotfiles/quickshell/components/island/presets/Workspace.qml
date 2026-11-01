@@ -7,7 +7,7 @@ import "../theme"
 
 Preset {
     id: root
-    normalSize: Qt.size(180, 36)
+    normalSize: Qt.size(170, 36)
 
     // Figma 14:529: centered normal label, no icons or expanded state.
     readonly property var workspace: Services.WorkspaceSource.workspaceFor(targetScreen)
