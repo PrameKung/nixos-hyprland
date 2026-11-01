@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Window
 import Quickshell
 import Quickshell.Hyprland
 import "."
@@ -86,6 +87,18 @@ Scope {
                 onCleared: {
                     if (styleLoader.item && styleLoader.item.presetItem
                         && styleLoader.item.presetItem.wantsKeyboardFocus)
+                        styleLoader.item.presetItem.dismissRequested();
+                }
+            }
+
+            Connections {
+                // A compositor keybinding can move keyboard focus without
+                // clearing the pointer grab (for example, launching an app).
+                target: styleLoader.item ? styleLoader.item.contentItem.Window.window : null
+                function onActiveChanged() {
+                    if (!target.active && styleLoader.item && styleLoader.item.presetItem
+                        && styleLoader.item.presetItem.wantsKeyboardFocus
+                        && styleLoader.modelData.name === Quickshell.screens[0]?.name)
                         styleLoader.item.presetItem.dismissRequested();
                 }
             }

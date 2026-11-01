@@ -103,6 +103,9 @@ QtObject {
     readonly property Connections workspaceEvents: Connections {
         target: WorkspaceSource
         function onWorkspaceChanged(workspaceId, workspaceName) {
+            if (root.currentState === "expanded"
+                && (root.currentPreset === "appsearch" || root.currentPreset === "power"))
+                root.dismiss();
             if (root.currentState !== "expanded")
                 root.showPreset("workspace", "normal", root.workspacePopupDurationMs);
         }

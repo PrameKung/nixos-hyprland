@@ -173,7 +173,10 @@ qs ipc call islandSearch toggle
 For a shell launched from another path, add `-p /path/to/quickshell` after `ipc`.
 Type to filter, use Up/Down or Tab/Shift+Tab to select, Enter to launch, and
 Escape to dismiss. Hover and clicking also select/launch. Opening clears the
-previous query; workspace popups do not replace expanded search.
+previous query. Losing keyboard focus or switching workspaces dismisses expanded
+search and power menus; workspace changes then show the normal workspace popup.
+Pressing Super also dismisses these menus so compositor shortcuts such as
+Super+Tab can open overview without leaving an expanded Island behind.
 
 Pill and notch support expanded search. Topbar retains its no-expanded policy,
 so its IPC open returns false. `appsearch` can also be selected as the default

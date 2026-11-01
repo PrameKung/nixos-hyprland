@@ -42,6 +42,16 @@ Item {
     signal stateRequested(string targetState)
     signal dismissRequested()
 
+    // Super shortcuts can open compositor UI without changing window focus.
+    // Unhandled modifier presses from the focused content bubble up here.
+    Keys.onPressed: event => {
+        event.accepted = false;
+        if (root.wantsKeyboardFocus && !event.isAutoRepeat
+            && (event.key === Qt.Key_Meta || event.key === Qt.Key_Super_L
+                || event.key === Qt.Key_Super_R))
+            Qt.callLater(() => root.dismissRequested());
+    }
+
     function componentForState(name: string): Component {
         switch (name) {
         case "compact": return compactContent;
