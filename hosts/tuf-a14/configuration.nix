@@ -7,6 +7,7 @@ let
       quickshell
       hypridle
       awww
+      wallust
       brightnessctl
     ];
 
