@@ -1,4 +1,9 @@
 hl.config({
+  misc = {
+    -- Keep desktop windows visible behind the transparent session-lock surface.
+    session_lock_xray = true,
+  },
+
   decoration = {
     blur = {
       enabled = true,
