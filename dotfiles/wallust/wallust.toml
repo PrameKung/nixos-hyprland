@@ -1,0 +1,8 @@
+# Extract wallpaper colors without requiring ImageMagick.
+backend = "resized"
+color_space = "lch"
+palette = "dark16"
+check_contrast = true
+
+[templates]
+kitty = { template = 'kitty.conf', target = '~/.config/kitty/wallust.conf' }
