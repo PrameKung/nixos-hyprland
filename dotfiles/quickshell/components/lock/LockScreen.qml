@@ -10,7 +10,7 @@ import "../island" as Island
 Scope {
     id: root
 
-    property string statusMessage: "ใส่รหัสผ่านเพื่อปลดล็อก"
+    property string statusMessage: "Enter your password to unlock"
     property bool statusIsError: false
     property bool unlocking: false
     property real revealProgress: 0
@@ -24,7 +24,7 @@ Scope {
             return;
 
         if (!pam.start()) {
-            statusMessage = "เริ่มการยืนยันตัวตนไม่ได้";
+            statusMessage = "Unable to start authentication";
             statusIsError = true;
         }
     }
@@ -34,7 +34,7 @@ Scope {
             return;
 
         clearInputs();
-        statusMessage = "ใส่รหัสผ่านเพื่อปลดล็อก";
+        statusMessage = "Enter your password to unlock";
         statusIsError = false;
         revealProgress = 0;
         sessionLock.locked = true;
@@ -48,7 +48,7 @@ Scope {
         if (!sessionLock.locked || !pam.responseRequired || response.length === 0)
             return;
 
-        statusMessage = "กำลังตรวจสอบ…";
+        statusMessage = "Authenticating…";
         statusIsError = false;
         pam.respond(response);
         clearInputs();
@@ -109,17 +109,17 @@ Scope {
                 root.clearInputs();
                 root.unlocking = true;
                 revealAnimation.restart();
-                root.statusMessage = "ใส่รหัสผ่านเพื่อปลดล็อก";
+                root.statusMessage = "Enter your password to unlock";
                 root.statusIsError = false;
             } else if (result === PamResult.MaxTries) {
-                root.retryAuthentication("ลองหลายครั้งเกินไป กรุณารอสักครู่แล้วลองใหม่");
+                root.retryAuthentication("Too many attempts. Please wait and try again.");
             } else {
-                root.retryAuthentication("รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่");
+                root.retryAuthentication("Incorrect password. Please try again.");
             }
         }
 
         onError: error => {
-            root.retryAuthentication("ยืนยันตัวตนไม่ได้: " + PamError.toString(error));
+            root.retryAuthentication("Authentication failed: " + PamError.toString(error));
         }
     }
 
