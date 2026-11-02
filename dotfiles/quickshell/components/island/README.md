@@ -38,6 +38,11 @@ in the root `settings.json` to an absolute path, `file:` URL, or path relative
 to the Quickshell directory. The image fills the screen with a 36 px blur and
 10% black tint. An empty path keeps the transparent background; an unavailable
 configured image falls back to black. Changes apply without restarting.
+Locking fades the content and wallpaper in while increasing blur over 300 ms
+(OutCubic). The date and clock fade in while moving down 24 px into their
+resting position; the username and password prompt fade in while moving up
+24 px. Successful authentication reverses the transition. The session remains
+locked until the exit animation finishes.
 `presets/Clock.qml` provides a live, minute-updating 12-hour clock label based on
 Figma `14:215`. The host style supplies its bounds, padding, and surface. It is
 loaded by `Island.qml`.

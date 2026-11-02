@@ -7,6 +7,7 @@ import "../island/theme" as Theme
 Item {
     id: root
 
+    property real revealProgress: 1
     property url wallpaper: ""
     property date date: new Date()
     property string userName: ""
@@ -17,6 +18,7 @@ Item {
     property bool enteringPassword: false
 
     // Quickshell.fig: 184:133, 185:151, 185:158 and 185:328/330.
+    readonly property real contentSlideDistance: 24
     readonly property real wallpaperBlur: 36
     readonly property real edgeInset: 96
     readonly property real horizontalInset: 64
@@ -42,6 +44,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         visible: root.wallpaper.toString().length > 0
+        opacity: root.revealProgress
         color: Theme.Colors.islandBg
     }
 
@@ -59,19 +62,21 @@ Item {
         source: background
         blurEnabled: true
         blurMax: root.wallpaperBlur
-        blur: 1
+        blur: root.revealProgress
+        opacity: root.revealProgress
         autoPaddingEnabled: false
     }
 
     Rectangle {
         anchors.fill: parent
         color: "#000000"
-        opacity: 0.10
+        opacity: 0.10 * root.revealProgress
     }
 
     Column {
+        opacity: root.revealProgress
         anchors.top: parent.top
-        anchors.topMargin: root.edgeInset
+        anchors.topMargin: root.edgeInset - root.contentSlideDistance * (1 - root.revealProgress)
         anchors.horizontalCenter: parent.horizontalCenter
         width: Math.max(0, parent.width - root.horizontalInset * 2)
         spacing: 0
@@ -103,9 +108,10 @@ Item {
     }
 
     Column {
+        opacity: root.revealProgress
         id: credentials
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: root.edgeInset
+        anchors.bottomMargin: root.edgeInset - root.contentSlideDistance * (1 - root.revealProgress)
         anchors.horizontalCenter: parent.horizontalCenter
         width: Math.min(root.promptWidth, parent.width)
         spacing: 8
@@ -183,6 +189,7 @@ Item {
     }
 
     Text {
+        opacity: root.revealProgress
         anchors.top: credentials.bottom
         anchors.topMargin: 8
         anchors.horizontalCenter: parent.horizontalCenter

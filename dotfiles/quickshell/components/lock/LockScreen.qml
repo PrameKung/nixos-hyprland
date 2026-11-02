@@ -12,6 +12,9 @@ Scope {
 
     property string statusMessage: "ใส่รหัสผ่านเพื่อปลดล็อก"
     property bool statusIsError: false
+    property bool unlocking: false
+    property real revealProgress: 0
+    readonly property int fadeDuration: 300
 
     signal clearInputs()
     signal focusRequested()
@@ -33,8 +36,12 @@ Scope {
         clearInputs();
         statusMessage = "ใส่รหัสผ่านเพื่อปลดล็อก";
         statusIsError = false;
+        revealProgress = 0;
         sessionLock.locked = true;
-        Qt.callLater(startAuthentication);
+        Qt.callLater(() => {
+            revealAnimation.restart();
+            startAuthentication();
+        });
     }
 
     function submit(response) {
@@ -52,6 +59,22 @@ Scope {
         statusIsError = true;
         clearInputs();
         Qt.callLater(startAuthentication);
+    }
+
+    // Keep the session lock held throughout the authenticated exit transition.
+    NumberAnimation {
+        id: revealAnimation
+        target: root
+        property: "revealProgress"
+        to: root.unlocking ? 0 : 1
+        duration: root.fadeDuration
+        easing.type: Easing.OutCubic
+        onFinished: {
+            if (root.unlocking) {
+                sessionLock.locked = false;
+                root.unlocking = false;
+            }
+        }
     }
 
     IpcHandler {
@@ -84,7 +107,8 @@ Scope {
         onCompleted: result => {
             if (result === PamResult.Success) {
                 root.clearInputs();
-                sessionLock.locked = false;
+                root.unlocking = true;
+                revealAnimation.restart();
                 root.statusMessage = "ใส่รหัสผ่านเพื่อปลดล็อก";
                 root.statusIsError = false;
             } else if (result === PamResult.MaxTries) {
@@ -117,12 +141,13 @@ Scope {
             LockContent {
                 id: content
                 anchors.fill: parent
+                revealProgress: root.revealProgress
                 wallpaper: Island.Settings.lockWallpaperSource
                 date: clock.date
                 userName: Quickshell.env("USER") || "pramekung"
                 statusMessage: root.statusMessage
                 statusIsError: root.statusIsError
-                responseRequired: pam.responseRequired
+                responseRequired: pam.responseRequired && !root.unlocking
                 responseVisible: pam.responseVisible
                 onSubmitted: response => root.submit(response)
             }
