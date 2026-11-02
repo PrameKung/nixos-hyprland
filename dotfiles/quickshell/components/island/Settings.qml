@@ -12,6 +12,18 @@ QtObject {
     readonly property string presentationStyle: preferences.presentationStyle ?? "pill"
     readonly property string defaultPreset: preferences.defaultPreset ?? "clock"
     readonly property int workspaceDisplayDurationMs: preferences.workspaceDisplayDurationMs ?? 2000
+    readonly property string lockWallpaperPath: lockPreferences.wallpaperPath ?? ""
+    readonly property url lockWallpaperSource: {
+        const path = lockWallpaperPath;
+        if (!path)
+            return "";
+        if (path.startsWith("file:"))
+            return path;
+        if (path.startsWith("/"))
+            return "file://" + path;
+        return Qt.resolvedUrl("../../" + path);
+    }
+    property var lockPreferences: ({})
     property var preferences: ({})
     property string errorMessage: ""
 
@@ -31,6 +43,12 @@ QtObject {
                         || island.workspaceDisplayDurationMs < 1
                         || island.workspaceDisplayDurationMs > 2147483647)))
                 throw new Error("Invalid Island preferences");
+            const lockScreen = document.lockScreen ?? {};
+            if (typeof lockScreen !== "object" || Array.isArray(lockScreen)
+                || (lockScreen.wallpaperPath !== undefined
+                    && typeof lockScreen.wallpaperPath !== "string"))
+                throw new Error("Invalid lock-screen preferences");
+            lockPreferences = lockScreen;
             preferences = island;
             errorMessage = "";
         } catch (error) {

@@ -1,11 +1,13 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import "../island/theme" as Theme
 
 Item {
     id: root
 
+    property url wallpaper: ""
     property date date: new Date()
     property string userName: ""
     property string statusMessage: ""
@@ -15,6 +17,7 @@ Item {
     property bool enteringPassword: false
 
     // Quickshell.fig: 184:133, 185:151, 185:158 and 185:328/330.
+    readonly property real wallpaperBlur: 36
     readonly property real edgeInset: 96
     readonly property real horizontalInset: 64
     readonly property real promptWidth: 232
@@ -33,6 +36,31 @@ Item {
     function reset() {
         clearInput();
         enteringPassword = false;
+    }
+
+    // Keep a configured but missing/loading wallpaper opaque.
+    Rectangle {
+        anchors.fill: parent
+        visible: root.wallpaper.toString().length > 0
+        color: Theme.Colors.islandBg
+    }
+
+    Image {
+        id: background
+        anchors.fill: parent
+        source: root.wallpaper
+        fillMode: Image.PreserveAspectCrop
+        visible: false
+    }
+
+    MultiEffect {
+        anchors.fill: parent
+        visible: background.status === Image.Ready
+        source: background
+        blurEnabled: true
+        blurMax: root.wallpaperBlur
+        blur: 1
+        autoPaddingEnabled: false
     }
 
     Rectangle {

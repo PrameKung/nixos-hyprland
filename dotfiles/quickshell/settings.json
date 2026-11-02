@@ -4,5 +4,8 @@
     "presentationStyle": "notch",
     "defaultPreset": "clock",
     "workspaceDisplayDurationMs": 1000
+  },
+  "lockScreen": {
+    "wallpaperPath": "/home/pramekung/Pictures/wallpapers/w1.jpg"
   }
 }

@@ -33,6 +33,11 @@ its `island` section and watches for file changes. Missing fields use defaults;
 invalid JSON, unsupported versions, or invalid values retain the last valid
 preferences and expose `Settings.errorMessage`. Startup defaults are pill/clock.
 The reader never writes the file. No settings app is implemented.
+The same reader exposes `lockScreen.wallpaperPath` for the lock screen. Set it
+in the root `settings.json` to an absolute path, `file:` URL, or path relative
+to the Quickshell directory. The image fills the screen with a 36 px blur and
+10% black tint. An empty path keeps the transparent background; an unavailable
+configured image falls back to black. Changes apply without restarting.
 `presets/Clock.qml` provides a live, minute-updating 12-hour clock label based on
 Figma `14:215`. The host style supplies its bounds, padding, and surface. It is
 loaded by `Island.qml`.

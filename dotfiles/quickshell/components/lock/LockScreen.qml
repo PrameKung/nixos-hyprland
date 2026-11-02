@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pam
 import Quickshell.Wayland
+import "../island" as Island
 
 Scope {
     id: root
@@ -116,6 +117,7 @@ Scope {
             LockContent {
                 id: content
                 anchors.fill: parent
+                wallpaper: Island.Settings.lockWallpaperSource
                 date: clock.date
                 userName: Quickshell.env("USER") || "pramekung"
                 statusMessage: root.statusMessage
