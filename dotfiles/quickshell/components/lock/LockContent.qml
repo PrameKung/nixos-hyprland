@@ -16,6 +16,7 @@ Item {
     property bool responseRequired: false
     property bool responseVisible: false
     property bool enteringPassword: false
+    readonly property bool showingStatus: statusIsError || (enteringPassword && !responseRequired)
 
     // Quickshell.fig: 184:133, 185:151, 185:158 and 185:328/330.
     readonly property real contentSlideDistance: 24
@@ -142,7 +143,7 @@ Item {
                 verticalAlignment: TextInput.AlignVCenter
                 horizontalAlignment: TextInput.AlignHCenter
                 readOnly: !root.responseRequired
-                opacity: root.statusIsError ? 0 : 1
+                opacity: root.showingStatus ? 0 : 1
                 color: Theme.Colors.textMuted
                 selectionColor: Theme.Colors.textMuted
                 selectedTextColor: Theme.Colors.textPrimary
@@ -179,10 +180,10 @@ Item {
                 width: Math.min(Math.max(parent.width, implicitWidth),
                     Math.max(0, root.width - root.horizontalInset * 2))
                 height: parent.height
-                visible: root.statusIsError || !root.enteringPassword
+                visible: root.showingStatus || !root.enteringPassword
                 verticalAlignment: Text.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
-                text: root.statusIsError ? root.statusMessage : "Press any key to enter password"
+                text: root.showingStatus ? root.statusMessage : "Press any key to enter password"
                 textFormat: Text.PlainText
                 color: root.statusIsError ? Theme.Colors.volumeMuted : Theme.Colors.textMuted
                 font: Theme.Typography.body
@@ -196,21 +197,6 @@ Item {
                 }
             }
         }
-    }
-
-    Text {
-        opacity: root.revealProgress
-        anchors.top: credentials.bottom
-        anchors.topMargin: 8
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: Math.max(0, parent.width - root.horizontalInset * 2)
-        visible: !root.statusIsError && root.enteringPassword && !root.responseRequired
-        text: root.statusMessage
-        textFormat: Text.PlainText
-        horizontalAlignment: Text.AlignHCenter
-        color: Theme.Colors.textMuted
-        font: Theme.Typography.body
-        wrapMode: Text.Wrap
     }
 
     Component.onCompleted: focusInput()
