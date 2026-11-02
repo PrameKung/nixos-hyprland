@@ -25,6 +25,7 @@ Item {
     readonly property real promptWidth: 232
     readonly property real promptHeight: 25
 
+    signal passwordEdited()
     signal submitted(string response)
 
     function clearInput() {
@@ -141,6 +142,7 @@ Item {
                 verticalAlignment: TextInput.AlignVCenter
                 horizontalAlignment: TextInput.AlignHCenter
                 readOnly: !root.responseRequired
+                opacity: root.statusIsError ? 0 : 1
                 color: Theme.Colors.textMuted
                 selectionColor: Theme.Colors.textMuted
                 selectedTextColor: Theme.Colors.textPrimary
@@ -151,6 +153,10 @@ Item {
                 selectByMouse: true
                 clip: true
                 activeFocusOnTab: true
+                onTextEdited: {
+                    if (text.length > 0)
+                        root.passwordEdited();
+                }
                 onAccepted: {
                     if (root.enteringPassword && root.responseRequired && text.length > 0)
                         root.submitted(text);
@@ -169,14 +175,18 @@ Item {
             }
 
             Text {
-                anchors.fill: parent
-                visible: !root.enteringPassword
+                anchors.centerIn: parent
+                width: Math.min(Math.max(parent.width, implicitWidth),
+                    Math.max(0, root.width - root.horizontalInset * 2))
+                height: parent.height
+                visible: root.statusIsError || !root.enteringPassword
                 verticalAlignment: Text.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
-                text: "Press any key to enter password"
+                text: root.statusIsError ? root.statusMessage : "Press any key to enter password"
                 textFormat: Text.PlainText
-                color: Theme.Colors.textMuted
+                color: root.statusIsError ? Theme.Colors.volumeMuted : Theme.Colors.textMuted
                 font: Theme.Typography.body
+                elide: Text.ElideRight
             }
 
             TapHandler {
@@ -194,11 +204,11 @@ Item {
         anchors.topMargin: 8
         anchors.horizontalCenter: parent.horizontalCenter
         width: Math.max(0, parent.width - root.horizontalInset * 2)
-        visible: root.statusIsError || (root.enteringPassword && !root.responseRequired)
+        visible: !root.statusIsError && root.enteringPassword && !root.responseRequired
         text: root.statusMessage
         textFormat: Text.PlainText
         horizontalAlignment: Text.AlignHCenter
-        color: root.statusIsError ? Theme.Colors.volumeMuted : Theme.Colors.textMuted
+        color: Theme.Colors.textMuted
         font: Theme.Typography.body
         wrapMode: Text.Wrap
     }

@@ -23,7 +23,7 @@ Scope {
         if (!sessionLock.locked || pam.active)
             return;
 
-        if (!pam.start()) {
+        if (!pam.start() && !statusIsError) {
             statusMessage = "Unable to start authentication";
             statusIsError = true;
         }
@@ -95,7 +95,8 @@ Scope {
         config: "quickshell"
 
         onPamMessage: {
-            if (message.length > 0) {
+            // A retry prompt must not replace the error before the user edits.
+            if (message.length > 0 && !root.statusIsError) {
                 root.statusMessage = message;
                 root.statusIsError = messageIsError;
             }
@@ -149,6 +150,12 @@ Scope {
                 statusIsError: root.statusIsError
                 responseRequired: pam.responseRequired && !root.unlocking
                 responseVisible: pam.responseVisible
+                onPasswordEdited: {
+                    if (root.statusIsError) {
+                        root.statusMessage = "Enter your password to unlock";
+                        root.statusIsError = false;
+                    }
+                }
                 onSubmitted: response => root.submit(response)
             }
 
