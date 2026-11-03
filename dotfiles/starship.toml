@@ -1,6 +1,6 @@
 add_newline = false
 
-format = "$hostname$directory$git_branch$git_status$cmd_duration\n$character"
+format = "$hostname$directory$git_branch$git_status$python$cmd_duration\n$character"
 
 [hostname]
 ssh_only = true
@@ -31,6 +31,13 @@ modified = "~${count} "
 staged = "+${count} "
 renamed = "»${count} "
 deleted = "-${count} "
+
+[python]
+style = "bold #94e2d5"
+format = '[venv:$virtualenv]($style) '
+detect_extensions = []
+detect_files = []
+detect_folders = []
 
 [cmd_duration]
 min_time = 2000
