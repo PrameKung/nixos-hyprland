@@ -1,0 +1,97 @@
+{
+    // Themes
+    "diff_view_style": "unified",
+    "cli_default_open_behavior": "existing_window",
+    "theme": "Min Dark (Solid)",
+    "icon_theme": "Soft Charmed Icons",
+
+    // Fonts
+    // "ui_font_family": "Noto Sans Thai",
+    "ui_font_size": 16,
+    "agent_ui_font_size": 16,
+
+    "buffer_font_family": "Google Sans Code",
+    "buffer_font_size": 14,
+    "agent_buffer_font_size": 14,
+
+    "buffer_line_height": {
+        "custom": 2.25
+    },
+
+    // Panel & Sidebar
+    "project_panel": {
+        "dock": "right",
+        "default_width": 300,
+        "starts_open": true,
+
+        "hide_root": true,
+        "auto_fold_dirs": false,
+        "git_status": true,
+        "sticky_scroll": false,
+
+        "scrollbar": {
+            "show": "never"
+        },
+        "indent_guides": {
+            "show": "always"
+        }
+    },
+
+    // Window & UI
+    "title_bar": {
+        "show_onboarding_banner": false,
+        // "show_project_items": false,
+        "show_branch_name": false
+        // "show_user_menu": false,
+    },
+
+    "tab_bar": {
+        "show": true
+    },
+
+    "toolbar": {
+        "quick_actions": false
+    },
+
+    "status_bar": {
+        "experimental.show": false
+    },
+
+    // Editor Visual Guides
+    "scrollbar": {
+        "show": "always"
+    },
+
+    "gutter": {
+        "min_line_number_digits": 4,
+        "folds": false,
+        "runnables": false
+    },
+
+    "indent_guides": {
+        "enabled": true
+    },
+
+    "horizontal_scroll_margin": 1,
+    "vertical_scroll_margin": 1,
+
+    // Editor
+    "tab_size": 4,
+    "auto_indent": "syntax_aware",
+    "auto_indent_on_paste": true,
+    "extend_comment_on_newline": false,
+
+    "show_completions_on_input": true,
+    "inline_code_actions": false,
+    "lsp_document_colors": "none",
+
+    // Auto Save
+    "format_on_save": "on",
+    "ensure_final_newline_on_save": true,
+
+    "autosave": {
+        "after_delay": {
+            "milliseconds": 1000
+        }
+    }
+}
