@@ -84,7 +84,7 @@ Scope {
                             anchors.centerIn: parent
                             text: "!"
                             color: "#8ab4f8"
-                            font.family: "Noto Sans"
+                            font.family: "Noto Sans Thai"
                             font.pixelSize: 22
                             font.weight: Font.Bold
                         }
@@ -98,7 +98,7 @@ Scope {
                             Layout.fillWidth: true
                             text: "Authentication required"
                             color: "#e6e9ef"
-                            font.family: "Noto Sans"
+                            font.family: "Noto Sans Thai"
                             font.pixelSize: 17
                             font.weight: Font.DemiBold
                         }
@@ -107,7 +107,7 @@ Scope {
                             Layout.fillWidth: true
                             text: agent.flow?.message || "An application is requesting additional privileges."
                             color: "#a6adc8"
-                            font.family: "Noto Sans"
+                            font.family: "Noto Sans Thai"
                             font.pixelSize: 12
                             wrapMode: Text.Wrap
                         }
@@ -125,7 +125,7 @@ Scope {
                     visible: (agent.flow?.actionId || "").length > 0
                     text: "Action: " + (agent.flow?.actionId || "")
                     color: "#737985"
-                    font.family: "Noto Sans"
+                    font.family: "Noto Sans Thai"
                     font.pixelSize: 10
                     elide: Text.ElideMiddle
                 }
@@ -135,7 +135,7 @@ Scope {
                     visible: (agent.flow?.supplementaryMessage || "").length > 0
                     text: agent.flow?.supplementaryMessage || ""
                     color: agent.flow?.supplementaryIsError ? "#f38ba8" : "#a6adc8"
-                    font.family: "Noto Sans"
+                    font.family: "Noto Sans Thai"
                     font.pixelSize: 12
                     wrapMode: Text.Wrap
                 }
@@ -145,7 +145,7 @@ Scope {
                     visible: agent.flow?.failed ?? false
                     text: "Authentication failed. Please try again."
                     color: "#f38ba8"
-                    font.family: "Noto Sans"
+                    font.family: "Noto Sans Thai"
                     font.pixelSize: 12
                 }
 
@@ -158,7 +158,7 @@ Scope {
                         Layout.fillWidth: true
                         text: agent.flow?.inputPrompt || "Password:"
                         color: "#cdd1d8"
-                        font.family: "Noto Sans"
+                        font.family: "Noto Sans Thai"
                         font.pixelSize: 12
                     }
 
@@ -180,7 +180,7 @@ Scope {
                             color: "#e6e9ef"
                             selectionColor: "#8ab4f8"
                             selectedTextColor: "#0b0d10"
-                            font.family: "Noto Sans"
+                            font.family: "Noto Sans Thai"
                             font.pixelSize: 13
                             selectByMouse: true
                             clip: true
@@ -216,7 +216,7 @@ Scope {
                             anchors.centerIn: parent
                             text: "Cancel"
                             color: "#cdd1d8"
-                            font.family: "Noto Sans"
+                            font.family: "Noto Sans Thai"
                             font.pixelSize: 12
                             font.weight: Font.DemiBold
                         }
@@ -242,7 +242,7 @@ Scope {
                             anchors.centerIn: parent
                             text: "Authenticate"
                             color: "#0b0d10"
-                            font.family: "Noto Sans"
+                            font.family: "Noto Sans Thai"
                             font.pixelSize: 12
                             font.weight: Font.Bold
                         }

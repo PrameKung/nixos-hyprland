@@ -11,7 +11,7 @@ island/
 ├── components/    # Shared content primitives: labels, buttons, tiles, inputs
 ├── presets/       # Clock, workspace, notification, volume, search, power, wallpaper
 ├── styles/        # Pill, notch, and full-width top-bar surfaces and positioning
-├── theme/         # Color, Inter typography, and pill geometry singletons
+├── theme/         # Color, Noto Sans Thai typography, and pill geometry singletons
 └── services/      # State and system integrations, separate from presentation
 ```
 
@@ -83,7 +83,7 @@ and `dismissRequested` signals to the controller. The test preset therefore
 requires a host handling its signals. Queueing and priority are not implemented
 yet; the handler never edits user settings.
 
-`presets/Workspace.qml` follows Figma `14:529` with a centered Inter 14 px Bold
+`presets/Workspace.qml` follows Figma `14:529` with a centered Noto Sans Thai 14 px Bold
 label such as `Workspace 4`. `WorkspaceSource` reads the active workspace for
 each preset's screen from Hyprland, using its name for named workspaces. Without
 a screen it follows the focused workspace. Set `island.defaultPreset` to
@@ -169,7 +169,7 @@ do not add the border a second time.
 
 The `appsearch` preset supports the expanded app-search layout (`52:149`,
 result rows `70:175`): 480×334 in pill mode, five visible 48 px results,
-Inter text, and the existing search SVG. Results come from Quickshell's
+Noto Sans Thai text, and the existing search SVG. Results come from Quickshell's
 `DesktopEntries`, match all query words against names, descriptions and keywords,
 and launch through the desktop entry's `execute()` method.
 

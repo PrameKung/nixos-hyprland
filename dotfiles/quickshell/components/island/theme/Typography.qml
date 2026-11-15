@@ -3,7 +3,7 @@ pragma Singleton
 import QtQuick
 
 QtObject {
-    readonly property string family: "Inter"
+    readonly property string family: "Noto Sans Thai"
 
     readonly property font primaryLabel: Qt.font({
         family: family,
