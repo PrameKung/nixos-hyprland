@@ -86,6 +86,7 @@ let
 
     devApplications = [
       unstable.codex
+      unstable.pi-coding-agent
       unstable.zed-editor
     ];
   };
