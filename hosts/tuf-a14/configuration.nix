@@ -75,6 +75,10 @@ let
       golangci-lint
     ];
 
+    microcontrollerDevTools = with pkgs; [
+      platformio
+    ];
+
     virtualisation = with pkgs; [
       docker-compose
       docker-buildx
@@ -95,6 +99,7 @@ in
     ../../modules/system/locale.nix
     ../../modules/system/networking.nix
     ../../modules/system/nix.nix
+    ../../modules/system/nix-ld.nix
 
     ../../modules/desktop/hyprland.nix
     ../../modules/desktop/hyprland-scroll-overview.nix
@@ -111,6 +116,7 @@ in
 
     ../../modules/dev/git.nix
     ../../modules/dev/neovim.nix
+    ../../modules/dev/platformio.nix
 
     ../../modules/virtualisation/docker.nix
     ../../modules/virtualisation/virtualbox.nix
@@ -121,7 +127,7 @@ in
 
   networking.hostName = "luna";
 
-  users.users.pramekung.extraGroups = [ "vboxusers" ];
+  users.users.pramekung.extraGroups = [ "vboxusers" "dialout" ];
 
   # lspci reports AMD at 66:00.0 and NVIDIA at 01:00.0. NixOS PRIME bus IDs
   # use decimal values, so hexadecimal 66 becomes decimal 102.
@@ -140,6 +146,7 @@ in
     ++ packageSets.pythonDevTools
     ++ packageSets.nodeDevTools
     ++ packageSets.goDevTools
+    ++ packageSets.microcontrollerDevTools
     ++ packageSets.virtualisation
     ++ packageSets.devApplications;
 
