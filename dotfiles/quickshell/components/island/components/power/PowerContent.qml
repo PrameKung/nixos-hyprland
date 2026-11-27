@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Effects
 import "../../theme"
 
 FocusScope {
@@ -11,8 +12,8 @@ FocusScope {
         { action: "lock", label: "Lock", icon: "lock 1.svg" },
         { action: "suspend", label: "Suspend", icon: "moon 1.svg" },
         { action: "logout", label: "Log Out", icon: "square-arrow-right-exit 1.svg" },
-        { action: "reboot", label: "Reboot", icon: "rotate-cw 1.svg" },
-        { action: "poweroff", label: "Power Off", icon: "power 1.svg" }
+        { action: "reboot", label: "Reboot", icon: "rotate-cw 1.svg", destructive: true },
+        { action: "poweroff", label: "Power Off", icon: "power 1.svg", destructive: true }
     ]
     implicitWidth: PowerGeometry.panelWidth - 2 * Geometry.pillExpandedContentInset
     implicitHeight: PowerGeometry.tileSize
@@ -34,7 +35,14 @@ FocusScope {
         width: PowerGeometry.tileSize
         height: PowerGeometry.tileSize
         radius: PowerGeometry.tileRadius
-        color: Colors.tileHoverBg
+        color: root.actions[root.selectedIndex]?.destructive
+            ? Colors.destructiveActionHighlight : Colors.tileHoverBg
+        Behavior on color {
+            ColorAnimation {
+                duration: Geometry.selectionMoveDuration
+                easing.type: Easing.OutCubic
+            }
+        }
         transform: Translate {
             x: root.selectedIndex * (PowerGeometry.tileSize + tiles.spacing)
             Behavior on x {
@@ -68,12 +76,17 @@ FocusScope {
                         height: Geometry.presetIconSize
                         source: "../../../../assets/icons/" + tile.modelData.icon
                         fillMode: Image.PreserveAspectFit
+                        layer.enabled: tile.modelData.destructive === true
+                        layer.effect: MultiEffect {
+                            colorization: 1
+                            colorizationColor: Colors.destructiveAction
+                        }
                     }
                     Text {
                         width: parent.width
                         text: tile.modelData.label
                         font: Typography.powerLabel
-                        color: Colors.textPrimary
+                        color: tile.modelData.destructive ? Colors.destructiveAction : Colors.textPrimary
                         textFormat: Text.PlainText
                         horizontalAlignment: Text.AlignHCenter
                         elide: Text.ElideRight

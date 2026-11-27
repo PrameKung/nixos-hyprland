@@ -14,6 +14,8 @@ QtObject {
 
     readonly property color tileBg: "#151515"
     readonly property color tileHoverBg: "#171717"
+    readonly property color destructiveAction: "#FF9B9B"
+    readonly property color destructiveActionHighlight: "#402323"
     readonly property color volumeMuted: "#DB2626"
     readonly property color brightness: "#F59E0A"
 
