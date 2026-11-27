@@ -24,6 +24,7 @@ ColumnLayout {
         spacing: NotificationGeometry.gap
 
         Image {
+            id: notificationImage
             Layout.preferredWidth: NotificationGeometry.imageSize
             Layout.preferredHeight: NotificationGeometry.imageSize
             source: root.imageSource
@@ -32,6 +33,63 @@ ColumnLayout {
             layer.effect: MultiEffect {
                 maskEnabled: true
                 maskSource: imageMask
+            }
+
+            Canvas {
+                id: accentSampler
+                width: 24
+                height: 24
+                property color accentColor: "transparent"
+                property url sampleSource: notificationImage.source
+                property url loadedSource
+
+                function loadSample(): void {
+                    accentColor = "transparent";
+                    if (!available)
+                        return;
+                    if (loadedSource.toString())
+                        unloadImage(loadedSource);
+                    loadedSource = sampleSource;
+                    if (loadedSource.toString()) {
+                        loadImage(loadedSource, Qt.size(width, height));
+                        requestPaint();
+                    }
+                }
+
+                onSampleSourceChanged: loadSample()
+                onAvailableChanged: if (available) loadSample()
+                onImageLoaded: requestPaint()
+                onPaint: {
+                    if (!loadedSource.toString() || !isImageLoaded(loadedSource))
+                        return;
+
+                    const ctx = getContext("2d");
+                    ctx.clearRect(0, 0, width, height);
+                    ctx.drawImage(loadedSource.toString(), 0, 0, width, height);
+                    const pixels = ctx.getImageData(0, 0, width, height).data;
+                    ctx.clearRect(0, 0, width, height);
+                    let red = 0;
+                    let green = 0;
+                    let blue = 0;
+                    let total = 0;
+                    for (let i = 0; i < pixels.length; i += 4) {
+                        const r = pixels[i];
+                        const g = pixels[i + 1];
+                        const b = pixels[i + 2];
+                        const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+                        const weight = (1 + chroma) * pixels[i + 3];
+                        red += r * weight;
+                        green += g * weight;
+                        blue += b * weight;
+                        total += weight;
+                    }
+
+                    if (!total) {
+                        accentColor = "transparent";
+                        return;
+                    }
+                    accentColor = Qt.rgba(red / total / 255, green / total / 255, blue / total / 255, 1);
+                }
             }
 
             Rectangle {
@@ -89,6 +147,7 @@ ColumnLayout {
             visible: root.openAvailable
             text: "Open App"
             accent: true
+            accentColor: accentSampler.accentColor
             onClicked: root.openRequested()
         }
     }

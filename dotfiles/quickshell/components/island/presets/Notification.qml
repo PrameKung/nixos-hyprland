@@ -22,11 +22,19 @@ Preset {
             return Qt.resolvedUrl("../../../assets/notification-preview.png");
         if (notification.image)
             return notification.image;
-        const icon = notification.appIcon;
+        const desktopId = notification.desktopEntry.replace(/\.desktop$/i, "");
+        const desktopIcon = desktopId ? DesktopEntries.byId(desktopId)?.icon : "";
+        return root.resolveNotificationIcon(notification.appIcon)
+            || root.resolveNotificationIcon(desktopIcon)
+            || Qt.resolvedUrl("../../../assets/icons/bell 1.svg");
+    }
+
+    function resolveNotificationIcon(icon: var): var {
+        if (!icon)
+            return "";
         if (icon.startsWith("/") || icon.startsWith("file:"))
             return icon;
-        return (icon && Quickshell.iconPath(icon, true))
-            || Qt.resolvedUrl("../../../assets/icons/bell 1.svg");
+        return Quickshell.iconPath(icon, true);
     }
 
     dismissOnOutsideClick: effectiveState === "expanded"
