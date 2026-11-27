@@ -110,8 +110,9 @@ Quickshell also serves the desktop notification D-Bus interface. Incoming
 notifications temporarily show this preset from any default preset. It displays
 the latest message and uses the sender's timeout, with five seconds as the
 default and zero for a notification that stays open until dismissed or replaced.
-Close dismisses the message. Open App appears when the sender provides a
-default action and invokes that action. With no active message, selecting
+Close dismisses the message. Open App switches to the sender's existing
+Hyprland workspace when the app can be matched and invokes the notification's
+default action when available. With no active message, selecting
 `notification` shows the Figma preview. Run one desktop notification server
 per session.
 

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import "../components"
 import "../components/notification"
 import "../services" as Services
@@ -11,6 +12,7 @@ Preset {
     id: root
     readonly property var notification: Services.IslandController.activeNotification
     readonly property var openAction: notification?.actions.find(action => action.identifier === "default")
+    readonly property var appWorkspace: workspaceForNotification()
     readonly property string notificationTitle: notification
         ? notification.summary || notification.appName : "Island Test"
     readonly property string notificationBody: notification ? notification.body
@@ -29,6 +31,29 @@ Preset {
 
     dismissOnOutsideClick: effectiveState === "expanded"
     outsideClickState: "normal"
+
+    function workspaceForNotification(): var {
+        if (!notification)
+            return null;
+
+        const desktopId = notification.desktopEntry.trim().replace(/\.desktop$/i, "").toLowerCase();
+        const appName = notification.appName.trim().toLowerCase();
+        const windows = Hyprland.toplevels.values.filter(window => window.workspace);
+        const matches = id => id ? windows.filter(window => [
+            window.wayland?.appId,
+            window.lastIpcObject?.class,
+            window.lastIpcObject?.initialClass
+        ].some(value => value?.toLowerCase() === id)) : [];
+        const desktopMatches = matches(desktopId);
+        const candidates = desktopMatches.length ? desktopMatches : matches(appName);
+        const firstWorkspace = candidates[0]?.workspace;
+
+        // If the app has windows on several workspaces, prefer the one
+        // already focused. Otherwise let the notification action choose.
+        return candidates.find(window => window.activated)?.workspace
+            ?? (candidates.every(window => window.workspace === firstWorkspace) ? firstWorkspace : null)
+            ?? null;
+    }
 
     leftIcon: Component {
         Image {
@@ -65,7 +90,7 @@ Preset {
                 title: root.notificationTitle
                 body: root.notificationBody
                 imageSource: root.notificationImage
-                openAvailable: !root.notification || !!root.openAction
+                openAvailable: !root.notification || !!root.openAction || !!root.appWorkspace
                 onCloseRequested: {
                     if (root.notification)
                         root.notification.dismiss();
@@ -73,8 +98,12 @@ Preset {
                         root.stateRequested("normal");
                 }
                 onOpenRequested: {
+                    const workspace = root.appWorkspace;
+                    const action = root.openAction;
                     root.stateRequested("normal");
-                    root.openAction?.invoke();
+                    if (workspace && !workspace.focused)
+                        workspace.activate();
+                    action?.invoke();
                 }
             }
         }
