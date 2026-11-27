@@ -41,8 +41,11 @@ ColumnLayout {
     Component.onCompleted: Qt.callLater(root.prepareOpen)
     function resetSelection(): void {
         results.cancelFlick();
-        results.currentIndex = results.count > 0 ? 0 : -1;
+        // Recreate the highlight at the first result without sliding it in.
+        results.currentIndex = -1;
         results.positionViewAtBeginning();
+        if (results.count > 0)
+            results.currentIndex = 0;
     }
     function selectAtPointer(x: real, y: real): void {
         const index = results.indexAt(x + results.contentX, y + results.contentY);
@@ -144,7 +147,7 @@ ColumnLayout {
         }
         highlightFollowsCurrentItem: true
         highlightMoveVelocity: -1
-        highlightMoveDuration: 160
+        highlightMoveDuration: Geometry.selectionMoveDuration
         boundsBehavior: Flickable.StopAtBounds
         onCountChanged: root.resetSelection()
         Component.onCompleted: Qt.callLater(root.resetSelection)

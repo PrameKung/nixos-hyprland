@@ -11,6 +11,7 @@ QtObject {
     readonly property int pillCompactPadding: 6
     readonly property int pillBorderWidth: 1
     readonly property int presetIconSize: 20
+    readonly property int selectionMoveDuration: 160
     readonly property int pillIconSize: presetIconSize
     readonly property int pillIconOnlySize: 36
 

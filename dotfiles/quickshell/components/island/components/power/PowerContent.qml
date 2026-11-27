@@ -17,8 +17,7 @@ FocusScope {
     implicitWidth: PowerGeometry.panelWidth - 2 * Geometry.pillExpandedContentInset
     implicitHeight: PowerGeometry.tileSize
     function moveSelection(delta: int): void {
-        selectedIndex = selectedIndex < 0 ? (delta > 0 ? 0 : actions.length - 1)
-            : (selectedIndex + delta + actions.length) % actions.length;
+        selectedIndex = (selectedIndex + delta + actions.length) % actions.length;
     }
     Keys.onLeftPressed: moveSelection(-1)
     Keys.onRightPressed: moveSelection(1)
@@ -30,20 +29,35 @@ FocusScope {
     Keys.onSpacePressed: { if (selectedIndex >= 0) activated(actions[selectedIndex].action); }
     Component.onCompleted: Qt.callLater(() => root.forceActiveFocus())
 
+    Rectangle {
+        x: tiles.x
+        width: PowerGeometry.tileSize
+        height: PowerGeometry.tileSize
+        radius: PowerGeometry.tileRadius
+        color: Colors.tileHoverBg
+        transform: Translate {
+            x: root.selectedIndex * (PowerGeometry.tileSize + tiles.spacing)
+            Behavior on x {
+                NumberAnimation {
+                    duration: Geometry.selectionMoveDuration
+                    easing.type: Easing.OutCubic
+                }
+            }
+        }
+    }
+
     Row {
+        id: tiles
         anchors.horizontalCenter: parent.horizontalCenter
         spacing: PowerGeometry.gap
         Repeater {
             model: root.actions
-            Rectangle {
+            Item {
                 id: tile
                 required property var modelData
                 required property int index
                 width: PowerGeometry.tileSize
                 height: PowerGeometry.tileSize
-                radius: PowerGeometry.tileRadius
-                // The exact 81:177 render leaves unselected tiles unfilled.
-                color: root.selectedIndex === index ? Colors.tileHoverBg : "transparent"
                 Column {
                     anchors.centerIn: parent
                     width: parent.width - 2 * PowerGeometry.tilePadding
@@ -70,7 +84,6 @@ FocusScope {
                     hoverEnabled: true
                     onPositionChanged: root.selectedIndex = tile.index
                     onEntered: root.selectedIndex = tile.index
-                    onExited: { if (root.selectedIndex === tile.index) root.selectedIndex = -1; }
                     onClicked: root.activated(tile.modelData.action)
                 }
             }
