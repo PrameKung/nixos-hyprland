@@ -20,15 +20,43 @@ FocusScope {
     function moveSelection(delta: int): void {
         selectedIndex = (selectedIndex + delta + actions.length) % actions.length;
     }
+    function pressAction(event: KeyEvent): void {
+        event.accepted = true;
+        const action = actions[selectedIndex];
+        if (event.isAutoRepeat || !action || keyboardHold.running)
+            return;
+        if (action.destructive) {
+            keyboardHold.key = event.key;
+            keyboardHold.start();
+        } else {
+            activated(action.action);
+        }
+    }
+    onSelectedIndexChanged: keyboardHold.stop()
+    onActiveFocusChanged: if (!activeFocus) keyboardHold.stop()
     Keys.onLeftPressed: moveSelection(-1)
     Keys.onRightPressed: moveSelection(1)
     Keys.onTabPressed: moveSelection(1)
     Keys.onBacktabPressed: moveSelection(-1)
-    Keys.onEscapePressed: dismissed()
-    Keys.onReturnPressed: { if (selectedIndex >= 0) activated(actions[selectedIndex].action); }
-    Keys.onEnterPressed: { if (selectedIndex >= 0) activated(actions[selectedIndex].action); }
-    Keys.onSpacePressed: { if (selectedIndex >= 0) activated(actions[selectedIndex].action); }
+    Keys.onEscapePressed: {
+        keyboardHold.stop();
+        dismissed();
+    }
+    Keys.onReturnPressed: event => root.pressAction(event)
+    Keys.onEnterPressed: event => root.pressAction(event)
+    Keys.onSpacePressed: event => root.pressAction(event)
+    Keys.onReleased: event => {
+        if (!event.isAutoRepeat && event.key === keyboardHold.key)
+            keyboardHold.stop();
+    }
     Component.onCompleted: Qt.callLater(() => root.forceActiveFocus())
+
+    Timer {
+        id: keyboardHold
+        property int key: 0
+        interval: PowerGeometry.destructiveHoldDuration
+        onTriggered: root.activated(root.actions[root.selectedIndex].action)
+    }
 
     Rectangle {
         x: tiles.x
@@ -66,6 +94,47 @@ FocusScope {
                 required property int index
                 width: PowerGeometry.tileSize
                 height: PowerGeometry.tileSize
+                Canvas {
+                    id: holdBorder
+                    anchors.fill: parent
+                    readonly property bool holding: root.selectedIndex === tile.index
+                        && (keyboardHold.running || pointerHold.running)
+                    property real animatedProgress: 0
+                    readonly property real progress: holding ? animatedProgress : 0
+                    visible: progress > 0
+
+                    NumberAnimation on animatedProgress {
+                        running: holdBorder.holding
+                        from: 0
+                        to: 1
+                        duration: PowerGeometry.destructiveHoldDuration
+                    }
+                    onProgressChanged: requestPaint()
+                    onPaint: {
+                        const ctx = getContext("2d");
+                        ctx.clearRect(0, 0, width, height);
+                        if (progress <= 0)
+                            return;
+                        const inset = PowerGeometry.destructiveHoldStrokeWidth / 2;
+                        const right = width - inset;
+                        const bottom = height - inset;
+                        const radius = PowerGeometry.tileRadius - inset;
+                        const perimeter = 2 * (right + bottom - 2 * inset - 4 * radius)
+                            + 2 * Math.PI * radius;
+                        ctx.beginPath();
+                        ctx.moveTo(width / 2, inset);
+                        ctx.arcTo(right, inset, right, bottom, radius);
+                        ctx.arcTo(right, bottom, inset, bottom, radius);
+                        ctx.arcTo(inset, bottom, inset, inset, radius);
+                        ctx.arcTo(inset, inset, width / 2, inset, radius);
+                        ctx.lineTo(width / 2, inset);
+                        ctx.lineWidth = PowerGeometry.destructiveHoldStrokeWidth;
+                        ctx.lineCap = "round";
+                        ctx.strokeStyle = Colors.destructiveAction;
+                        ctx.setLineDash([perimeter * progress, perimeter]);
+                        ctx.stroke();
+                    }
+                }
                 Column {
                     anchors.centerIn: parent
                     width: parent.width - 2 * PowerGeometry.tilePadding
@@ -93,11 +162,31 @@ FocusScope {
                     }
                 }
                 MouseArea {
+                    id: pointer
                     anchors.fill: parent
                     hoverEnabled: true
                     onPositionChanged: root.selectedIndex = tile.index
                     onEntered: root.selectedIndex = tile.index
-                    onClicked: root.activated(tile.modelData.action)
+                    onPressed: {
+                        root.selectedIndex = tile.index;
+                        if (tile.modelData.destructive)
+                            pointerHold.start();
+                    }
+                    onReleased: pointerHold.stop()
+                    onCanceled: pointerHold.stop()
+                    onExited: pointerHold.stop()
+                    onClicked: {
+                        if (!tile.modelData.destructive)
+                            root.activated(tile.modelData.action);
+                    }
+                    Timer {
+                        id: pointerHold
+                        interval: PowerGeometry.destructiveHoldDuration
+                        onTriggered: {
+                            if (pointer.pressed && pointer.containsMouse && root.selectedIndex === tile.index)
+                                root.activated(tile.modelData.action);
+                        }
+                    }
                 }
             }
         }

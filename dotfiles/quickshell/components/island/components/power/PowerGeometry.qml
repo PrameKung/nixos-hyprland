@@ -7,4 +7,6 @@ QtObject {
     readonly property int tileRadius: 18
     readonly property int tilePadding: 6
     readonly property int gap: 12
+    readonly property int destructiveHoldDuration: 2000
+    readonly property int destructiveHoldStrokeWidth: 2
 }
