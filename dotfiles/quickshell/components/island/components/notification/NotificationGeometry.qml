@@ -3,7 +3,10 @@ pragma Singleton
 import QtQuick
 
 QtObject {
-    // Notification content measurements from Figma 27:1268.
+    // Compact body preview starts 7 px after the image in Figma 14:534.
+    readonly property int previewTextInset: 7
+
+    // Expanded content measurements from Figma 27:1268.
     readonly property int imageSize: 48
     readonly property int imageRadius: 12
     readonly property int contentHeight: 57

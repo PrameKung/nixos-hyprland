@@ -27,7 +27,7 @@ automatic line height and zero extra letter spacing; do not scale fonts.
 Follow the repository's `AGENTS.md` for Figma references and visual validation.
 
 Import the Island directory to access `Settings.presentationStyle` (`pill`,
-`notch`, or `topbar`) and `Settings.defaultPreset` (`clock`, `test`, or `workspace`).
+`notch`, or `topbar`) and `Settings.defaultPreset` (`clock`, `notification`, `workspace`, `appsearch`, or `power`).
 Edit the root `settings.json` to change these preferences. `Settings.qml` reads
 its `island` section and watches for file changes. Missing fields use defaults;
 invalid JSON, unsupported versions, or invalid values retain the last valid
@@ -69,7 +69,7 @@ to avoid Loader feedback loops. Clock supplies normal content only.
 Production expanded panel layouts remain future work.
 
 `services/IslandController.qml` is the shared runtime event handler. Import
-`services` and call `IslandController.showPreset("test", "normal", 2000)` to show
+`services` and call `IslandController.showPreset("notification", "normal", 2000)` to show
 a preset for two seconds; omit the duration (or use zero) to keep it open.
 The newest explicit event replaces the previous one. `setState("expanded")`
 handles state requests and cancels automatic dismissal during interaction.
@@ -79,9 +79,7 @@ are rejected with `false`. Clock and workspace only support normal; notch exclud
 top bar excludes expanded. Style changes normalize unavailable states to normal.
 `currentPreset`, `currentState`, and `isTransient` expose runtime status.
 Island binds every screen's preset to this state and routes `stateRequested`
-and `dismissRequested` signals to the controller. The test preset therefore
-requires a host handling its signals. Queueing and priority are not implemented
-yet; the handler never edits user settings.
+and `dismissRequested` signals to the controller. Queueing and priority are not implemented; the handler never edits user settings.
 
 `presets/Workspace.qml` follows Figma `14:529` with a centered Noto Sans Thai 14 px Bold
 label such as `Workspace 4`. `WorkspaceSource` reads the active workspace for
@@ -97,21 +95,16 @@ current duration. Invalid values retain the last valid settings.
 Expanded panels are preserved. The event is shared across screens; each screen
 continues to show its own workspace. Initial monitor loading does not show a popup.
 
-For diagnostics, set `island.defaultPreset` to `"test"` in `settings.json`.
-Click to cycle normal (`Test preset`), expanded (`Expanded`), compact (centered icon), and
-back to normal. Pill resizes to compact 36×36, normal 140×36,
-and expanded 360×122. Notch disables compact, cycling only normal and expanded.
-Top bar disables expanded, cycling only compact and normal at a fixed 36 px height
-and full screen width. Its centered content area uses the preset width (36 px
-compact, 140 px normal for the test), so icons stay beside the label rather
-than at screen edges. The background fills the bar.
-Set the preset back to `"clock"` afterward.
-The test labels are diagnostic content, not Figma designs.
-The expanded test demonstrates notification `27:1268` using `NotificationContent`
-and `NotificationButton` in `components/notification/`: reference title/body, a 48 px image extracted from the
-local `.fig`, and two action buttons. Close goes to compact (or normal on notch);
-Open App logs a diagnostic action and returns to normal without launching an app.
-Expanded content handles its own actions instead of the test's click-to-cycle.
+### Notifications
+
+Set `island.defaultPreset` to `"notification"` to show the Figma notification
+preview. Pill uses the 220×36 preview from Figma `14:534` and the 360×122
+expanded panel from `27:1268`. Notch uses its existing surface. Topbar supports
+the preview.
+
+Click the preview to expand it on pill or notch. Clicking outside on Hyprland
+or choosing either preview button returns to the compact notification. The
+expanded content keeps its 334×96 layout throughout the surface resize.
 
 `animations/PresetTransition.qml` defines a reusable spring: spring 4,
 damping 0.4, mass 0.8, epsilon 0.25. Pill and notch apply it to their inner
@@ -126,7 +119,7 @@ Hyprland's Island layer animation remains disabled.
 labels. Bind `value` instead of `text`: changes fade the old label out for 100 ms,
 replace it, then fade the latest value in for 100 ms, using linear easing.
 New labels fade in. Interrupted changes restart from current opacity and use the
-latest value at the midpoint. Clock, workspace, and the normal test label use it.
+latest value at the midpoint. Clock and workspace use it.
 Clock sets `animateChanges: false` so time updates are immediate; its initial
 fade-in remains enabled.
 Destroying a preset still unloads its old label immediately; this is not a

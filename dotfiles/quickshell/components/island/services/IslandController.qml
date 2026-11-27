@@ -23,12 +23,8 @@ QtObject {
             return false;
         if (state === "normal")
             return true;
-        if (preset === "appsearch" || preset === "power")
-            return state === "expanded" && Island.Settings.presentationStyle !== "topbar";
-        if (preset !== "test")
-            return false;
-        return state === "compact" ? Island.Settings.presentationStyle !== "notch"
-            : state === "expanded" && Island.Settings.presentationStyle !== "topbar";
+        return (preset === "appsearch" || preset === "power" || preset === "notification")
+            && state === "expanded" && Island.Settings.presentationStyle !== "topbar";
     }
 
     // Latest explicit event replaces the previous one. Zero duration persists.

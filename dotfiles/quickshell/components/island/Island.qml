@@ -20,7 +20,7 @@ Scope {
     })
     readonly property var presetComponents: ({
         clock: clockPreset,
-        test: testPreset,
+        notification: notificationPreset,
         workspace: workspacePreset,
         power: powerPreset
     })
@@ -76,18 +76,16 @@ Scope {
                 when: styleLoader.item !== null && styleLoader.item.presetItem !== null
             }
 
-            // Hyprland clears this popup grab on an outside click. Release
-            // the keyboard by dismissing the preset rather than holding an
-            // exclusive layer-shell keyboard focus over the clicked app.
+            // Hyprland clears this popup grab on an outside click.
             HyprlandFocusGrab {
                 windows: styleLoader.item ? [styleLoader.item] : []
                 active: styleLoader.item !== null && styleLoader.item.presetItem !== null
-                    && styleLoader.item.presetItem.wantsKeyboardFocus
+                    && styleLoader.item.presetItem.dismissOnOutsideClick
                     && styleLoader.modelData.name === Quickshell.screens[0]?.name
                 onCleared: {
                     if (styleLoader.item && styleLoader.item.presetItem
-                        && styleLoader.item.presetItem.wantsKeyboardFocus)
-                        styleLoader.item.presetItem.dismissRequested();
+                        && styleLoader.item.presetItem.dismissOnOutsideClick)
+                        styleLoader.item.presetItem.outsideClicked();
                 }
             }
 
@@ -131,9 +129,9 @@ Scope {
     }
 
     Component {
-        id: testPreset
+        id: notificationPreset
 
-        Presets.Test {}
+        Presets.Notification {}
     }
 
     Component {

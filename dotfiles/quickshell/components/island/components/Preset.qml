@@ -7,6 +7,8 @@ Item {
     id: root
 
     property bool wantsKeyboardFocus: false
+    property bool dismissOnOutsideClick: wantsKeyboardFocus
+    property string outsideClickState: ""
     property string requestedState: "normal"
     property var targetScreen: null
     property Component compactContent
@@ -41,6 +43,14 @@ Item {
 
     signal stateRequested(string targetState)
     signal dismissRequested()
+    signal outsideClicked()
+
+    onOutsideClicked: {
+        if (outsideClickState)
+            stateRequested(outsideClickState);
+        else
+            dismissRequested();
+    }
 
     // Super shortcuts can open compositor UI without changing window focus.
     // Unhandled modifier presses from the focused content bubble up here.

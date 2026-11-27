@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Effects
 import "../../theme"
 
 ColumnLayout {
@@ -25,7 +26,20 @@ ColumnLayout {
             Layout.preferredWidth: NotificationGeometry.imageSize
             Layout.preferredHeight: NotificationGeometry.imageSize
             source: root.imageSource
-            fillMode: Image.PreserveAspectFit
+            fillMode: Image.PreserveAspectCrop
+            layer.enabled: GraphicsInfo.api !== GraphicsInfo.Software
+            layer.effect: MultiEffect {
+                maskEnabled: true
+                maskSource: imageMask
+            }
+
+            Rectangle {
+                id: imageMask
+                anchors.fill: parent
+                radius: NotificationGeometry.imageRadius
+                visible: false
+                layer.enabled: parent.layer.enabled
+            }
         }
 
         ColumnLayout {
@@ -49,7 +63,7 @@ ColumnLayout {
                 textFormat: Text.PlainText
                 font: Typography.notificationBody
                 color: Colors.textPrimary
-                wrapMode: Text.WordWrap
+                wrapMode: Text.Wrap
                 maximumLineCount: 2
                 elide: Text.ElideRight
             }
