@@ -32,7 +32,7 @@
     "editor.matchBrackets": "never",
     "editor.parameterHints.enabled": false,
     "editor.lightbulb.enabled": "off",
-    "editor.hover.enabled": false,
+    "editor.hover.enabled": "off",
     "files.trimTrailingWhitespace": true,
     "files.insertFinalNewline": true,
     "scm.diffDecorations": "none",
@@ -44,7 +44,7 @@
     "editor.renderWhitespace": "none",
     "editor.renderLineHighlight": "none",
     "editor.occurrencesHighlight": "off",
-    "editor.selectionHighlight": false,
+    "editor.selectionHighlight": true,
     "editor.scrollbar.horizontal": "visible",
     "editor.scrollbar.vertical": "visible",
     "editor.overviewRulerBorder": false,
@@ -72,5 +72,6 @@
     "chat.agentSessionsControl.enabled": false,
     "workbench.editor.editorActionsLocation": "hidden",
     "window.title": "${rootName}",
-    "chat.commandCenter.enabled": false
+    "chat.commandCenter.enabled": false,
+    "platformio-ide.useBuiltinPIOCore": true
 }
