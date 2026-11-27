@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the search highlight moves</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #101012; color: #fafafa; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 680px; margin: 48px auto; padding: 0 20px; }
+  h1 { font-size: clamp(24px, 5vw, 36px); line-height: 1.2; }
+  p, dt { color: #bcbcc5; }
+  .panel { background: #000; border: 1px solid #343439; border-radius: 24px; padding: 16px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .controls button { background: #242429; border: 1px solid #44444d; border-radius: 8px; padding: 6px 12px; }
+  #slow[aria-pressed="true"] { background: #334076; }
+  #results { position: relative; display: grid; gap: 6px; isolation: isolate; border-radius: 8px; }
+  #highlight { position: absolute; inset: 0 0 auto; height: 48px; border-radius: 8px; background: #272d48; pointer-events: none; z-index: -1; }
+  .row { height: 48px; display: flex; align-items: center; gap: 12px; padding: 0 12px; }
+  .index { color: #c5cafa; font: 14px monospace; }
+  #results { transform-style: preserve-3d; }
+  #results.exploded { width: min(100%, 420px); margin-inline: auto; isolation: auto; transform: rotateX(54.7356deg) rotateZ(-45deg); }
+  .scene:has(.exploded) { padding: 32px 0 24px;
+    overflow: hidden; }
+  #surface { position: absolute; inset: 0; border-radius: 8px; background: #19191d; transform: translateZ(-30px); pointer-events: none; }
+  #results:not(.exploded) #surface { display: none; }
+  @media (max-width: 520px) {
+    #results.exploded { transform: scale(0.76) rotateX(54.7356deg) rotateZ(-45deg); }
+  }
+  @media (max-width: 360px) {
+    #results.exploded { transform: scale(0.65) rotateX(54.7356deg) rotateZ(-45deg); }
+  }
+  .exploded #highlight { background: #4659a2; }
+  .exploded .row { transform: translateZ(32px); outline: 1px solid #777c95; border-radius: 8px; background: #16182750; }
+  .layers { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 0; margin: 12px 0; list-style: none; font-size: 14px; }
+  .layers[hidden] { display: none; }
+  .layers li::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border: 1px solid #777c95; background: var(--swatch); }
+  #view[aria-pressed="true"] { background: #334076; }
+  .trace { margin: 16px 0 0; padding: 10px; background: #18181e; border-radius: 8px; overflow-x: auto; }
+  .trace span { display: block; padding: 3px 6px; }
+  .trace .active { background: #334076; color: white; }
+  #step { min-height: 1.5em; margin-bottom: 0; }
+  dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 12px; margin-bottom: 0; }
+  dd { margin: 0; font: 20px monospace; }
+  code { color: #c5cafa; }
+</style>
+<main>
+  <h1>How the search highlight moves</h1>
+  <p>The model supplies the results. A delegate draws each row. One rectangle slides behind the rows as <code>currentIndex</code> changes.</p>
+  <section class="panel" aria-label="Search highlight demo">
+    <div class="controls">
+      <button id="play">Play code</button>
+      <button id="up">↑ Up</button>
+      <button id="down">↓ Down</button>
+      <button id="reset">Reset results</button>
+      <button id="view" aria-pressed="true">Isometric 3D</button>
+      <button id="slow" aria-pressed="false">Slow motion</button>
+    </div>
+    <div class="scene">
+    <div id="results" class="exploded" role="listbox" tabindex="0" aria-label="Example search results">
+      <div id="surface" aria-hidden="true"></div>
+      <div id="highlight" aria-hidden="true"></div>
+    </div>
+    </div>
+    <ol class="layers" id="layers" aria-label="Layers from front to back">
+      <li style="--swatch: #161827">Front · Result rows</li>
+      <li style="--swatch: #4659a2">Middle · Moving highlight</li>
+      <li style="--swatch: #19191d">Back · List surface</li>
+    </ol>
+    <dl>
+      <div><dt>currentIndex</dt><dd id="index"></dd></div>
+      <div><dt>Target y</dt><dd id="target"></dd></div>
+      <div><dt>Highlight y</dt><dd id="position"></dd></div>
+    </dl>
+    <pre class="trace" aria-label="Simplified code"><code><span id="row-values"></span><span id="select-line">currentIndex = nextIndex</span><span id="target-line">targetY = rows[currentIndex].offsetTop</span><span id="animate-line">animate(highlight.y, targetY)</span></code></pre>
+    <p id="step"></p>
+  </section>
+  <p>Choose <strong>Play code</strong> to pause on each step, or focus the list and press ↑ or ↓, or move your pointer over a row. Watch <code>currentIndex</code> and the target update immediately while the rectangle catches up. Slow motion stretches the demo’s 160 ms move to 1,200 ms.</p>
+</main>
+<script>
+  const model = ["Terminal", "Files", "Settings", "Web Browser", "Text Editor"];
+  const results = document.querySelector("#results");
+  const highlight = document.querySelector("#highlight");
+  const indexReadout = document.querySelector("#index");
+  const targetReadout = document.querySelector("#target");
+  const positionReadout = document.querySelector("#position");
+  const slow = document.querySelector("#slow");
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let currentIndex = -1;
+  let highlightY = 0;
+  let frame;
+  let traceTimer;
+  const step = document.querySelector("#step");
+
+  function showStep(line, message) {
+    document.querySelector(".trace .active")?.classList.remove("active");
+    if (line) document.querySelector("#" + line + "-line").classList.add("active");
+    step.textContent = message;
+  }
+
+  const rows = model.map((name, index) => {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.id = "result-" + index;
+    row.setAttribute("role", "option");
+    const label = document.createElement("span");
+    label.className = "index";
+    label.textContent = index;
+    row.append(label, name);
+    row.addEventListener("pointermove", () => select(index));
+    row.addEventListener("click", () => {
+      results.focus();
+      select(index);
+    });
+    results.append(row);
+    return row;
+  });
+
+  const rowValues = document.querySelector("#row-values");
+  rowValues.append("rows = [");
+  const rowLines = rows.map((row, index) => {
+    const line = document.createElement("span");
+    line.textContent = "  <div>…</div>, // " + index + ": " + model[index]
+      + ", offsetTop = " + row.offsetTop;
+    rowValues.append(line);
+    return line;
+  });
+  rowValues.append("]");
+
+  function place(y) {
+    highlightY = y;
+    highlight.style.transform = "translate3d(0, " + y + "px, 0)";
+    positionReadout.textContent = y.toFixed(1) + " px";
+  }
+
+  function select(index, immediate = false, walkthrough = false) {
+    if (index === currentIndex && !immediate) return;
+    cancelAnimationFrame(frame);
+    clearTimeout(traceTimer);
+    currentIndex = index;
+    rows.forEach((row, i) => row.setAttribute("aria-selected", i === index));
+    results.setAttribute("aria-activedescendant", rows[index].id);
+    indexReadout.textContent = currentIndex;
+    rowLines.forEach((line, i) => line.style.color = i === index ? "white" : "#a2a4b2");
+
+    function readTarget() {
+      const targetY = rows[index].offsetTop;
+      targetReadout.textContent = targetY + " px";
+      if (immediate || reducedMotion.matches) {
+        place(targetY);
+        showStep(null, "Highlight aligned with row " + index + ".");
+        return;
+      }
+
+      function animate() {
+        showStep("animate", "The rectangle is moving toward " + targetY + " px.");
+        const slowMotion = slow.getAttribute("aria-pressed") === "true";
+        const duration = walkthrough || slowMotion ? 1200 : 160;
+        const from = highlightY;
+        const start = performance.now();
+
+        function tick(now) {
+          const progress = Math.min(1, Math.max(0, (now - start) / duration));
+          const eased = progress * progress * (3 - 2 * progress);
+          place(from + (targetY - from) * eased);
+          if (progress < 1) frame = requestAnimationFrame(tick);
+          else showStep(null, "Highlight aligned with row " + index + ".");
+        }
+        frame = requestAnimationFrame(tick);
+      }
+
+      if (walkthrough) {
+        showStep("target", "Read the selected row’s y position.");
+        traceTimer = setTimeout(animate, 650);
+      } else {
+        animate();
+      }
+    }
+
+    if (walkthrough) {
+      showStep("select", "Selection changes immediately to row " + index + ".");
+      traceTimer = setTimeout(readTarget, 650);
+    } else {
+      readTarget();
+    }
+  }
+
+  function move(delta) {
+    select(Math.max(0, Math.min(rows.length - 1, currentIndex + delta)));
+  }
+
+  results.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+    event.preventDefault();
+    move(event.key === "ArrowDown" ? 1 : -1);
+  });
+  document.querySelector("#play").onclick = () => {
+    select((currentIndex + 1) % rows.length, false, true);
+  };
+  document.querySelector("#up").onclick = () => move(-1);
+  document.querySelector("#down").onclick = () => move(1);
+  document.querySelector("#reset").onclick = () => select(0, true);
+  slow.onclick = () => slow.setAttribute("aria-pressed", slow.getAttribute("aria-pressed") !== "true");
+  const view = document.querySelector("#view");
+  const layers = document.querySelector("#layers");
+  view.onclick = () => {
+    const exploded = results.classList.toggle("exploded");
+    view.setAttribute("aria-pressed", exploded);
+    layers.hidden = !exploded;
+  };
+  select(0, true);
+</script>
+</html>

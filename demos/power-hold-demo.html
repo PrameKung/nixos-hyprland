@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power menu hold demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #101012; color: #fff; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 620px; margin: 48px auto; padding: 0 20px; }
+  h1 { line-height: 1.15; }
+  p { color: #bcbcc5; }
+  .viewport { overflow-x: auto; padding: 2px; }
+  .tiles { display: grid; grid-template-columns: repeat(5, 96px); gap: 12px;
+    position: relative; isolation: isolate; width: 554px;
+    padding: 12px; border: 1px solid #272727; border-radius: 24px; background: #000; }
+  .selection { position: absolute; top: 12px; left: 12px; width: 96px; height: 96px;
+    border-radius: 18px; background: #171717;
+    transition: transform 160ms cubic-bezier(.33, 1, .68, 1), background-color 160ms cubic-bezier(.33, 1, .68, 1); }
+  .selection.destructive { background: #211212; }
+  button { position: relative; height: 96px; border: 0; border-radius: 18px;
+    display: grid; place-content: center; justify-items: center; gap: 12px;
+    background: transparent; color: #fff; font: 600 12px Inter, sans-serif;
+    cursor: pointer; touch-action: none; user-select: none; }
+  button.destructive { color: #ff9b9b; }
+  button img { width: 20px; height: 20px; }
+  button:focus-visible { outline: 1px solid currentColor; outline-offset: -3px; }
+  .hold-border { position: absolute; inset: 0; width: 96px; height: 96px; pointer-events: none; }
+  .hold-border path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  @media (prefers-reduced-motion: reduce) { .selection { transition: none; } }
+  .mode { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+  select { font: inherit; color: inherit; background: #242429; border: 1px solid #555;
+    border-radius: 8px; padding: 4px 8px; }
+  button { overflow: hidden; }
+  .tile-content { position: relative; display: grid; justify-items: center; gap: 12px;
+    transform: translateY(var(--travel, 0px)); }
+  .progress-layer { position: absolute; pointer-events: none; background: #ff9b9b;
+    visibility: hidden; }
+  [data-mode="fill"] [data-holding] .progress-layer {
+    visibility: visible; inset: 0; opacity: .25;
+    transform: scaleY(var(--progress)); transform-origin: bottom;
+  }
+  [data-mode="bar"] [data-holding] .progress-layer {
+    visibility: visible; bottom: 9px; left: 16px; right: 16px; height: 3px; border-radius: 3px;
+    transform: scaleX(var(--progress)); transform-origin: left;
+  }
+  [data-mode="sink"] [data-holding] .tile-content {
+    --travel: 5px;
+  }
+  [data-mode="sink"] .tile-content { transition: transform 85ms ease-out; }
+  [data-mode="shrink"] .selection { scale: var(--highlight-scale, 1); }
+  [data-preview="shrink"] #elapsed-line,
+  [data-preview="static"] #elapsed-line { display: none; }
+  [data-mode="static"] [data-completed] { box-shadow: inset 0 0 0 2px currentColor; }
+  @media (prefers-reduced-motion: reduce) {
+    [data-mode="shrink"] .selection { scale: 1; }
+  }
+  .countdown { position: absolute; inset: auto 0 7px; font: 10px monospace; visibility: hidden; }
+  [data-mode="sink"] [data-holding] .countdown { visibility: visible; }
+  @media (prefers-reduced-motion: reduce) {
+    [data-mode="sink"] [data-holding] .tile-content { transform: none; transition: none; }
+  }
+  pre { padding: 12px; background: #1c1c21; border-radius: 12px; overflow-x: auto; }
+  code span { display: block; padding: 4px 6px; }
+  .active { background: #373a61; }
+  output { font: 16px monospace; }
+  #status { min-height: 1.5em; }
+</style>
+<style>
+  #comparison { max-width: 1200px; }
+  .compare-grid { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .preview { min-width: 0; padding: 12px; border: 1px solid #343439; border-radius: 16px; }
+  .preview h2 { margin: 0 0 8px; font-size: 16px; }
+  .preview iframe { display: block; width: 100%; height: 196px; border: 0; }
+  html.embedded body { background: transparent; }
+  html.embedded main { margin: 0; padding: 0; }
+  html.embedded main > h1, html.embedded main > p:first-of-type,
+  html.embedded .mode, html.embedded pre { display: none; }
+  html.embedded .viewport { padding: 2px; }
+  html.embedded .tiles { width: 100%; min-width: 414px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  html.embedded .selection { width: calc((100% - 72px) / 5); }
+  html.embedded .hold-border { width: 100%; height: 100%; }
+  html.embedded #elapsed { font-size: 14px; }
+  @media (max-width: 930px) { .compare-grid { grid-template-columns: 1fr; } }
+</style>
+<main id="comparison" hidden>
+  <h1>Compare Power menu hold animations</h1>
+  <p>Hold Reboot or Power Off for two seconds in the animated previews, or for 700 ms in the short-hold preview. Release early to cancel. All actions are simulated.</p>
+  <div class="compare-grid" id="previews"></div>
+</main>
+<main id="demo" hidden>
+  <h1>How the Power hold works</h1>
+  <p>Hold <strong>Reboot</strong> or <strong>Power Off</strong> for two seconds with the pointer, Enter, or Space. Release early to reset the animation. Actions are simulated.</p>
+  <label class="mode">Hold animation
+    <select id="mode">
+      <option value="border">Original border</option>
+      <option value="fill">Rising fill</option>
+      <option value="sink">Sinking tile + countdown</option>
+      <option value="bar">Progress bar</option>
+      <option value="shrink">Shrinking highlight</option>
+      <option value="static">Moving highlight · 700 ms hold</option>
+    </select>
+  </label>
+  <div class="viewport"><div class="tiles" id="tiles" role="group" aria-label="Power actions"><div class="selection" aria-hidden="true"></div></div></div>
+  <p id="elapsed-line">Elapsed <output id="elapsed">0 / 2000 ms · 0%</output></p>
+  <pre aria-label="Simplified hold logic"><code><span id="start">onPress → startTimer(2000)</span><span id="paint">whileHolding → progress = elapsed / 2000</span><span id="cancel">onEarlyRelease → cancelTimer(); resetAnimation()</span><span id="done">onTimerFinished → activate(action)</span></code></pre>
+  <p id="status" role="status">Choose an action to try it.</p>
+</main>
+<script>
+  const variants = new URLSearchParams(location.search);
+  const embedded = variants.get("preview");
+  if (["border", "fill", "sink", "bar", "shrink", "static"].includes(embedded)) {
+    document.documentElement.classList.add("embedded");
+    document.querySelector("#demo").dataset.preview = embedded;
+    document.querySelector("#demo").hidden = false;
+    initDemo(embedded);
+  } else {
+    document.querySelector("#comparison").hidden = false;
+    const modes = document.querySelectorAll("#mode option");
+    for (const mode of modes) {
+      const card = document.createElement("section");
+      card.className = "preview";
+      const title = document.createElement("h2");
+      title.textContent = mode.textContent;
+      const frame = document.createElement("iframe");
+      frame.title = mode.textContent;
+      const source = new URL(location.href);
+      source.searchParams.set("preview", mode.value);
+      frame.src = source.href;
+      card.append(title, frame);
+      document.querySelector("#previews").append(card);
+    }
+  }
+
+  function initDemo(embedded) {
+    const duration = embedded === "static" ? 700 : 2000;
+    const tiles = document.querySelector("#tiles");
+    const elapsed = document.querySelector("#elapsed");
+    const statusLine = document.querySelector("#status");
+    const confirmationOnly = embedded === "shrink" || embedded === "static";
+    if (confirmationOnly) statusLine.textContent = "";
+    let hold;
+
+    function show(line, message) {
+      document.querySelector(".active")?.classList.remove("active");
+      document.getElementById(line)?.classList.add("active");
+      statusLine.textContent = confirmationOnly && line && line !== "done" ? "" : message;
+    }
+
+    const selection = document.querySelector(".selection");
+    const mode = document.querySelector("#mode");
+    mode.value = embedded;
+    tiles.dataset.mode = mode.value;
+    mode.addEventListener("change", () => {
+      stop();
+      tiles.dataset.mode = mode.value;
+    });
+    const buttons = [];
+    let selectedIndex = 0;
+
+    function select(index) {
+      if (selectedIndex === index) return;
+      stop();
+      buttons[selectedIndex].tabIndex = -1;
+      selectedIndex = index;
+      buttons[index].tabIndex = 0;
+      selection.style.transform = "translateX(calc(" + index * 100 + "% + " + index * 12 + "px))";
+      selection.classList.toggle("destructive", index >= 3);
+    }
+
+    function paint(button, time) {
+      const progress = time / duration;
+      const border = button.querySelector(".hold-border");
+      const holding = hold?.button === button && progress < 1;
+      button.toggleAttribute("data-holding", holding);
+      button.style.setProperty("--progress", progress);
+      const remaining = (Math.ceil((duration - time) / 100) / 10).toFixed(1);
+      const countdown = button.querySelector(".countdown");
+      countdown.textContent = remaining + " s";
+      selection.style.setProperty("--highlight-scale", holding ? 1 - progress * 0.1 : 1);
+      border.style.visibility = holding && progress > 0 && mode.value === "border"
+        ? "visible" : "hidden";
+      border.firstElementChild.setAttribute("stroke-dasharray", progress + " 1");
+      elapsed.value = Math.round(time) + " / " + duration + " ms · " + Math.floor(progress * 100) + "%";
+    }
+
+    function stop() {
+      if (!hold) return;
+      clearTimeout(hold.timer);
+      cancelAnimationFrame(hold.frame);
+      const { button } = hold;
+      hold = undefined;
+      paint(button, 0);
+      show("cancel", "Hold canceled.");
+    }
+
+    function start(button, action, input) {
+      if (hold) return;
+      tiles.querySelector("[data-completed]")?.removeAttribute("data-completed");
+      const started = performance.now();
+      const current = { button, input };
+      hold = current;
+      paint(button, 0);
+      show("start", "Hold started for " + action + ".");
+
+      function tick(now) {
+        if (hold !== current) return;
+        paint(button, Math.min(duration, Math.max(0, now - started)));
+        document.querySelector("#start").classList.remove("active");
+        document.querySelector("#paint").classList.add("active");
+        current.frame = requestAnimationFrame(tick);
+      }
+
+      if (embedded !== "static") current.frame = requestAnimationFrame(tick);
+      current.timer = setTimeout(() => {
+        cancelAnimationFrame(current.frame);
+        paint(button, duration);
+        if (embedded === "static") button.setAttribute("data-completed", "");
+        hold = undefined;
+        show("done", action + " triggered in the demo.");
+      }, duration);
+    }
+
+    const actions = [
+      ["Lock", "PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTE1LjgzMzMgOS4xNjY2OUg0LjE2NjY3QzMuMjQ2MTkgOS4xNjY2OSAyLjUgOS45MTI4OCAyLjUgMTAuODMzNFYxNi42NjY3QzIuNSAxNy41ODcyIDMuMjQ2MTkgMTguMzMzNCA0LjE2NjY3IDE4LjMzMzRIMTUuODMzM0MxNi43NTM4IDE4LjMzMzQgMTcuNSAxNy41ODcyIDE3LjUgMTYuNjY2N1YxMC44MzM0QzE3LjUgOS45MTI4OCAxNi43NTM4IDkuMTY2NjkgMTUuODMzMyA5LjE2NjY5WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTUuODMzMzMgOS4xNjY2OVY1LjgzMzM1QzUuODMzMzMgNC43MjgyOCA2LjI3MjMyIDMuNjY4NDggNy4wNTM3MiAyLjg4NzA4QzcuODM1MTIgMi4xMDU2NyA4Ljg5NDkzIDEuNjY2NjkgMTAgMS42NjY2OUMxMS4xMDUxIDEuNjY2NjkgMTIuMTY0OSAyLjEwNTY3IDEyLjk0NjMgMi44ODcwOEMxMy43Mjc3IDMuNjY4NDggMTQuMTY2NyA0LjcyODI4IDE0LjE2NjcgNS44MzMzNVY5LjE2NjY5TTQuMTY2NjcgOS4xNjY2OUgxNS44MzMzQzE2Ljc1MzggOS4xNjY2OSAxNy41IDkuOTEyODggMTcuNSAxMC44MzM0VjE2LjY2NjdDMTcuNSAxNy41ODcyIDE2Ljc1MzggMTguMzMzNCAxNS44MzMzIDE4LjMzMzRINC4xNjY2N0MzLjI0NjE5IDE4LjMzMzQgMi41IDE3LjU4NzIgMi41IDE2LjY2NjdWMTAuODMzNEMyLjUgOS45MTI4OCAzLjI0NjE5IDkuMTY2NjkgNC4xNjY2NyA5LjE2NjY5WiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZT0id2hpdGUiLz4KPC9zdmc+Cg=="],
+      ["Suspend", "PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTE3LjQ4NzUgMTAuNDA1QzE3LjQwOTQgMTEuODUxOCAxNi45MTM5IDEzLjI0NSAxNi4wNjA5IDE0LjQxNjJDMTUuMjA3OSAxNS41ODczIDE0LjAzMzkgMTYuNDg2NCAxMi42ODA5IDE3LjAwNDZDMTEuMzI3OCAxNy41MjI4IDkuODUzNjEgMTcuNjM4IDguNDM2NDkgMTcuMzM2M0M3LjAxOTM2IDE3LjAzNDUgNS43MTk5NyAxNi4zMjg4IDQuNjk1MzkgMTUuMzA0M0MzLjY3MDgyIDE0LjI3OTggMi45NjQ5MiAxMi45ODA1IDIuNjYzMDIgMTEuNTYzNEMyLjM2MTEzIDEwLjE0NjMgMi40NzYxNyA4LjY3MjExIDIuOTk0MjQgNy4zMTlDMy41MTIzMSA1Ljk2NTg5IDQuNDExMjIgNC43OTE4MSA1LjU4MjMyIDMuOTM4NjhDNi43NTM0MiAzLjA4NTU2IDguMTQ2NTYgMi41ODk5MSA5LjU5MzM0IDIuNTExNjVDOS45MzA4NCAyLjQ5MzMyIDEwLjEwNzUgMi44OTQ5OSA5LjkyODM0IDMuMTgwODJDOS4zMjkwOSA0LjEzOTYxIDkuMDcyNDkgNS4yNzMyMSA5LjIwMDQyIDYuMzk2NjFDOS4zMjgzNiA3LjUyMDAxIDkuODMzMjggOC41NjY4OSAxMC42MzI4IDkuMzY2MzhDMTEuNDMyMyAxMC4xNjU5IDEyLjQ3OTIgMTAuNjcwOCAxMy42MDI2IDEwLjc5ODdDMTQuNzI2IDEwLjkyNjcgMTUuODU5NSAxMC42NzAxIDE2LjgxODMgMTAuMDcwOEMxNy4xMDUgOS44OTE2NSAxNy41MDU4IDEwLjA2NzUgMTcuNDg3NSAxMC40MDVaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K"],
+      ["Log Out", "PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTguMzMzMzMgMTBIMTcuNU0xNC4xNjY3IDYuNjY2NjdMMTcuNSAxMEwxNC4xNjY3IDEzLjMzMzNNMTcuNSA1LjI4NjY3VjQuMTY2NjdDMTcuNSAzLjcyNDY0IDE3LjMyNDQgMy4zMDA3MiAxNy4wMTE4IDIuOTg4MTZDMTYuNjk5MyAyLjY3NTU5IDE2LjI3NTQgMi41IDE1LjgzMzMgMi41SDQuMTY2NjdDMy43MjQ2NCAyLjUgMy4zMDA3MiAyLjY3NTU5IDIuOTg4MTYgMi45ODgxNkMyLjY3NTU5IDMuMzAwNzIgMi41IDMuNzI0NjQgMi41IDQuMTY2NjdWMTUuODMzM0MyLjUgMTYuMjc1NCAyLjY3NTU5IDE2LjY5OTMgMi45ODgxNiAxNy4wMTE4QzMuMzAwNzIgMTcuMzI0NCAzLjcyNDY0IDE3LjUgNC4xNjY2NyAxNy41SDE1LjgzMzNDMTYuMjc1NCAxNy41IDE2LjY5OTMgMTcuMzI0NCAxNy4wMTE4IDE3LjAxMThDMTcuMzI0NCAxNi42OTkzIDE3LjUgMTYuMjc1NCAxNy41IDE1LjgzMzNWMTQuNzEzMyIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZT0id2hpdGUiLz4KPC9zdmc+Cg=="],
+      ["Reboot", "PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTE3LjUgMTBDMTcuNSAxMS40ODM0IDE3LjA2MDEgMTIuOTMzNCAxNi4yMzYgMTQuMTY2OEMxNS40MTE5IDE1LjQwMDEgMTQuMjQwNiAxNi4zNjE0IDEyLjg3MDEgMTYuOTI5MUMxMS40OTk3IDE3LjQ5NjggOS45OTE2OCAxNy42NDUzIDguNTM2ODMgMTcuMzU1OUM3LjA4MTk3IDE3LjA2NjUgNS43NDU2IDE2LjM1MjIgNC42OTY3IDE1LjMwMzNDMy42NDc4MSAxNC4yNTQ0IDIuOTMzNSAxMi45MTggMi42NDQxMSAxMS40NjMyQzIuMzU0NzIgMTAuMDA4MyAyLjUwMzI1IDguNTAwMzIgMy4wNzA5MSA3LjEyOTg3QzMuNjM4NTYgNS43NTk0MyA0LjU5OTg2IDQuNTg4MDkgNS44MzMyMyAzLjc2Mzk4QzcuMDY2NiAyLjkzOTg3IDguNTE2NjQgMi41IDEwIDIuNUMxMi4xIDIuNSAxNC4xMDgzIDMuMzMzMzMgMTUuNjE2NyA0Ljc4MzMzTDE3LjUgNi42NjY2N00xMy4zMzMzIDYuNjY2NjdIMTcuNUwxNy41IDIuNSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZT0iI2ZmOWI5YiIvPgo8L3N2Zz4K"],
+      ["Power Off", "PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTEwIDEuNjY2NjlWMTBNMTUuMzMzNCA1LjUwMDFDMTYuMzgwNiA2LjU0NzY5IDE3LjA5NDEgNy44ODE5MSAxNy4zODQgOS4zMzQ1MUMxNy42NzQgMTAuNzg3MSAxNy41MjcyIDEyLjI5MyAxNi45NjI0IDEzLjY2MjNDMTYuMzk3NiAxNS4wMzE3IDE1LjQzOTkgMTYuMjAzMSAxNC4yMTAyIDE3LjAyODhDMTIuOTgwNSAxNy44NTQ2IDExLjUzMzggMTguMjk3NyAxMC4wNTI2IDE4LjMwMjRDOC41NzEzNSAxOC4zMDcgNy4xMjE5MSAxNy44NzMgNS44ODcwNSAxNy4wNTQ5QzQuNjUyMiAxNi4yMzY5IDMuNjg3MjIgMTUuMDcxNSAzLjExMzgzIDEzLjcwNTdDMi41NDA0MyAxMi4zNCAyLjM4NDI5IDEwLjgzNSAyLjY2NTEgOS4zODA2MUMyLjk0NTkxIDcuOTI2MjMgMy42NTEwOCA2LjU4NzU2IDQuNjkxNyA1LjUzMzQzIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlPSIjZmY5YjliIi8+Cjwvc3ZnPgo="]
+    ];
+
+    actions.forEach(([action, icon], index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.tabIndex = index === 0 ? 0 : -1;
+      const image = document.createElement("img");
+      image.alt = "";
+      image.src = "data:image/svg+xml;base64," + icon;
+      const content = document.createElement("span");
+      content.className = "tile-content";
+      content.append(image, action);
+      button.append(content);
+      buttons.push(button);
+      tiles.append(button);
+      button.addEventListener("pointerenter", () => select(index));
+      button.addEventListener("pointermove", () => select(index));
+      button.addEventListener("focus", () => select(index));
+      button.addEventListener("keydown", event => {
+        if (!["ArrowLeft", "ArrowRight", "Tab"].includes(event.key)) return;
+        const direction = event.key === "ArrowLeft" || event.shiftKey ? -1 : 1;
+        const next = (index + direction + actions.length) % actions.length;
+        if (event.key === "Tab" && (index + direction < 0 || index + direction >= actions.length)) return;
+        event.preventDefault();
+        select(next);
+        buttons[next].focus();
+      });
+      if (index < 3) {
+        button.onclick = () => {
+          stop();
+          tiles.querySelector("[data-completed]")?.removeAttribute("data-completed");
+          elapsed.value = "0 / " + duration + " ms · 0%";
+          show(null, action + " triggered in the demo.");
+        };
+        return;
+      }
+
+      button.classList.add("destructive");
+      button.insertAdjacentHTML("afterbegin", '<span class="progress-layer" aria-hidden="true"></span>');
+      button.insertAdjacentHTML("beforeend", '<span class="countdown" aria-hidden="true"></span>');
+      button.setAttribute("aria-label", action + ", hold for " + duration / 1000 + " seconds");
+      button.insertAdjacentHTML("beforeend", '<svg class="hold-border" viewBox="0 0 96 96" preserveAspectRatio="none" aria-hidden="true" style="visibility:hidden"><path pathLength="1" d="M48 1 H78 A17 17 0 0 1 95 18 V78 A17 17 0 0 1 78 95 H18 A17 17 0 0 1 1 78 V18 A17 17 0 0 1 18 1 Z"/></svg>');
+
+      button.addEventListener("pointerdown", event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        select(index);
+        start(button, action, event.pointerId);
+      });
+      for (const type of ["pointerleave", "pointercancel"]) {
+        button.addEventListener(type, event => {
+          if (hold?.button === button && hold.input === event.pointerId) stop();
+        });
+      }
+      button.addEventListener("keydown", event => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        if (!event.repeat) start(button, action, event.key);
+      });
+      button.addEventListener("blur", () => {
+        if (hold?.button === button) stop();
+      });
+    });
+    window.addEventListener("pointerup", event => {
+      if (hold?.input === event.pointerId) stop();
+    });
+    window.addEventListener("keyup", event => {
+      if (hold?.input === event.key || event.key === "Escape") stop();
+    });
+    window.addEventListener("blur", stop);
+  }
+</script>
+</html>
