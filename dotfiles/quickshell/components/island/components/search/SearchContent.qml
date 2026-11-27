@@ -138,9 +138,10 @@ ColumnLayout {
             onValuesChanged: Qt.callLater(root.resetSelection)
         }
         currentIndex: -1
-        // ListView animates scrolling to off-screen selections. Row delegates
-        // still draw their own immediate selection/hover background.
-        highlight: Item {}
+        highlight: Rectangle {
+            radius: SearchGeometry.rowRadius
+            color: Colors.tileHoverBg
+        }
         highlightFollowsCurrentItem: true
         highlightMoveVelocity: -1
         highlightMoveDuration: 160
@@ -162,7 +163,6 @@ ColumnLayout {
             required property int index
             width: results.width
             entry: modelData
-            selected: index === results.currentIndex
             onActivated: {
                 results.currentIndex = index;
                 root.launch();

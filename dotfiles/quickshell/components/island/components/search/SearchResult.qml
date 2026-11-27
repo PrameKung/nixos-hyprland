@@ -5,14 +5,11 @@ import Quickshell
 import Quickshell.Widgets
 import "../../theme"
 
-Rectangle {
+Item {
     id: root
     required property var entry
-    property bool selected: false
     signal activated()
     implicitHeight: SearchGeometry.rowHeight
-    radius: SearchGeometry.rowRadius
-    color: selected ? Colors.tileHoverBg : "transparent"
 
     RowLayout {
         anchors.fill: parent
