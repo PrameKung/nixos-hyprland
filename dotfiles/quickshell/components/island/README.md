@@ -216,9 +216,11 @@ click its normal label to expand. Pill uses the 554×122 reference (`81:177`);
 notch uses its existing surface. Topbar keeps its existing no-expanded policy,
 so opening the menu there returns false.
 
-Left/Right and Tab/Shift+Tab select an action; Enter or Space activates it;
-Escape and outside clicks dismiss. Pointer movement selects and clicking
-activates. Lock is selected initially. The exact Figma reference leaves
+Left/Right, Tab/Shift+Tab, and pointer movement select an action. The highlight
+slides between tiles. Lock is selected initially. Enter, Space, or a click
+activates Lock, Suspend, or Log Out. Reboot and Power Off require a 700 ms
+hold with the same inputs. Releasing early cancels the hold. Escape and
+outside clicks dismiss the menu. The exact Figma reference leaves
 unselected tiles unfilled, overriding the general default-tile color guidance.
 The existing lock, moon, exit, rotate, and power SVGs are reused.
 

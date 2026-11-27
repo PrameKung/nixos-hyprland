@@ -94,47 +94,6 @@ FocusScope {
                 required property int index
                 width: PowerGeometry.tileSize
                 height: PowerGeometry.tileSize
-                Canvas {
-                    id: holdBorder
-                    anchors.fill: parent
-                    readonly property bool holding: root.selectedIndex === tile.index
-                        && (keyboardHold.running || pointerHold.running)
-                    property real animatedProgress: 0
-                    readonly property real progress: holding ? animatedProgress : 0
-                    visible: progress > 0
-
-                    NumberAnimation on animatedProgress {
-                        running: holdBorder.holding
-                        from: 0
-                        to: 1
-                        duration: PowerGeometry.destructiveHoldDuration
-                    }
-                    onProgressChanged: requestPaint()
-                    onPaint: {
-                        const ctx = getContext("2d");
-                        ctx.clearRect(0, 0, width, height);
-                        if (progress <= 0)
-                            return;
-                        const inset = PowerGeometry.destructiveHoldStrokeWidth / 2;
-                        const right = width - inset;
-                        const bottom = height - inset;
-                        const radius = PowerGeometry.tileRadius - inset;
-                        const perimeter = 2 * (right + bottom - 2 * inset - 4 * radius)
-                            + 2 * Math.PI * radius;
-                        ctx.beginPath();
-                        ctx.moveTo(width / 2, inset);
-                        ctx.arcTo(right, inset, right, bottom, radius);
-                        ctx.arcTo(right, bottom, inset, bottom, radius);
-                        ctx.arcTo(inset, bottom, inset, inset, radius);
-                        ctx.arcTo(inset, inset, width / 2, inset, radius);
-                        ctx.lineTo(width / 2, inset);
-                        ctx.lineWidth = PowerGeometry.destructiveHoldStrokeWidth;
-                        ctx.lineCap = "round";
-                        ctx.strokeStyle = Colors.destructiveAction;
-                        ctx.setLineDash([perimeter * progress, perimeter]);
-                        ctx.stroke();
-                    }
-                }
                 Column {
                     anchors.centerIn: parent
                     width: parent.width - 2 * PowerGeometry.tilePadding
