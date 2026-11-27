@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell.Io
+import Quickshell.Services.Notifications
 import ".." as Island
 
 QtObject {
@@ -11,11 +12,13 @@ QtObject {
     readonly property string currentState: runtime.state
     readonly property bool isTransient: dismissal.running
     readonly property int workspacePopupDurationMs: Island.Settings.workspaceDisplayDurationMs
+    readonly property Notification activeNotification: runtime.notification
 
     // Runtime state is separate from persistent user preferences.
     readonly property QtObject runtime: QtObject {
         property string preset: ""
         property string state: "normal"
+        property Notification notification: null
     }
 
     function supportsState(preset: string, state: string): bool {
@@ -55,6 +58,42 @@ QtObject {
         dismissal.stop();
         runtime.state = "normal";
         runtime.preset = "";
+    }
+
+    readonly property NotificationServer notificationServer: NotificationServer {
+        actionsSupported: true
+        imageSupported: true
+        keepOnReload: false
+
+        onNotification: notification => {
+            const previous = root.activeNotification;
+            notification.tracked = true;
+            root.runtime.notification = notification;
+            if (previous && previous !== notification)
+                previous.expire();
+            root.showPreset("notification");
+            notificationExpiry.restart();
+            if (notification.expireTimeout === 0)
+                notificationExpiry.stop();
+        }
+    }
+
+    readonly property Timer notificationExpiry: Timer {
+        id: notificationExpiry
+        interval: root.activeNotification?.expireTimeout > 0
+            ? Math.min(2147483647, root.activeNotification.expireTimeout)
+            : 5000
+        onTriggered: root.activeNotification?.expire()
+    }
+
+    readonly property Connections notificationEvents: Connections {
+        target: root.activeNotification
+        function onClosed() {
+            notificationExpiry.stop();
+            root.runtime.notification = null;
+            if (root.currentPreset === "notification")
+                root.dismiss();
+        }
     }
 
     readonly property IpcHandler searchIpc: IpcHandler {

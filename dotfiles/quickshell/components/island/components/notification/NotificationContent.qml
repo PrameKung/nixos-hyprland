@@ -11,6 +11,7 @@ ColumnLayout {
     property string title
     property string body
     property url imageSource
+    property bool openAvailable: true
     signal closeRequested()
     signal openRequested()
 
@@ -85,6 +86,7 @@ ColumnLayout {
         NotificationButton {
             Layout.fillWidth: true
             Layout.preferredWidth: 1
+            visible: root.openAvailable
             text: "Open App"
             accent: true
             onClicked: root.openRequested()

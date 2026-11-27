@@ -106,6 +106,15 @@ Click the preview to expand it on pill or notch. Clicking outside on Hyprland
 or choosing either preview button returns to the compact notification. The
 expanded content keeps its 334×96 layout throughout the surface resize.
 
+Quickshell also serves the desktop notification D-Bus interface. Incoming
+notifications temporarily show this preset from any default preset. It displays
+the latest message and uses the sender's timeout, with five seconds as the
+default and zero for a notification that stays open until dismissed or replaced.
+Close dismisses the message. Open App appears when the sender provides a
+default action and invokes that action. With no active message, selecting
+`notification` shows the Figma preview. Run one desktop notification server
+per session.
+
 `animations/PresetTransition.qml` defines a reusable spring: spring 4,
 damping 0.4, mass 0.8, epsilon 0.25. Pill and notch apply it to their inner
 surface's implicit width and height, following the approach in commit `6c68b17`.

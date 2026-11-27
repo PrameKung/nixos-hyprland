@@ -1,15 +1,31 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import "../components"
 import "../components/notification"
+import "../services" as Services
 import "../theme"
 
 Preset {
     id: root
-    readonly property string notificationTitle: "Island Test"
-    readonly property string notificationBody: "Expandable notification. Tap the island to view this notification body."
-    readonly property url notificationImage: Qt.resolvedUrl("../../../assets/notification-preview.png")
+    readonly property var notification: Services.IslandController.activeNotification
+    readonly property var openAction: notification?.actions.find(action => action.identifier === "default")
+    readonly property string notificationTitle: notification
+        ? notification.summary || notification.appName : "Island Test"
+    readonly property string notificationBody: notification ? notification.body
+        : "Expandable notification. Tap the island to view this notification body."
+    readonly property url notificationImage: {
+        if (!notification)
+            return Qt.resolvedUrl("../../../assets/notification-preview.png");
+        if (notification.image)
+            return notification.image;
+        const icon = notification.appIcon;
+        if (icon.startsWith("/") || icon.startsWith("file:"))
+            return icon;
+        return (icon && Quickshell.iconPath(icon, true))
+            || Qt.resolvedUrl("../../../assets/icons/bell 1.svg");
+    }
 
     dismissOnOutsideClick: effectiveState === "expanded"
     outsideClickState: "normal"
@@ -27,7 +43,7 @@ Preset {
     normalContent: Component {
         Text {
             leftPadding: NotificationGeometry.previewTextInset
-            text: root.notificationBody
+            text: root.notificationBody || root.notificationTitle
             font: Typography.notificationTitle
             color: Colors.textPrimary
             horizontalAlignment: Text.AlignLeft
@@ -49,8 +65,17 @@ Preset {
                 title: root.notificationTitle
                 body: root.notificationBody
                 imageSource: root.notificationImage
-                onCloseRequested: root.stateRequested("normal")
-                onOpenRequested: root.stateRequested("normal")
+                openAvailable: !root.notification || !!root.openAction
+                onCloseRequested: {
+                    if (root.notification)
+                        root.notification.dismiss();
+                    else
+                        root.stateRequested("normal");
+                }
+                onOpenRequested: {
+                    root.stateRequested("normal");
+                    root.openAction?.invoke();
+                }
             }
         }
     }
