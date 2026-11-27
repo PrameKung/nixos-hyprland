@@ -12,6 +12,7 @@ ColumnLayout {
     signal dismissed()
     property bool active: true
     property bool keyboardFocusEnabled: true
+    readonly property bool hasResults: results.count > 0
     spacing: 0
     function prepareOpen(): void {
         if (!active)
@@ -58,6 +59,7 @@ ColumnLayout {
             results.currentIndex + delta));
     }
     RowLayout {
+        Layout.alignment: Qt.AlignTop
         Layout.fillWidth: true
         Layout.preferredHeight: SearchGeometry.inputHeight
         Layout.maximumHeight: SearchGeometry.inputHeight
@@ -92,17 +94,36 @@ ColumnLayout {
             Keys.onBacktabPressed: root.moveSelection(-1)
         }
     }
-    Item { Layout.preferredHeight: SearchGeometry.dividerGap }
+    Item {
+        Layout.minimumHeight: SearchGeometry.dividerGap
+        Layout.maximumHeight: SearchGeometry.dividerGap
+    }
     Rectangle {
         Layout.fillWidth: true
-        Layout.preferredHeight: SearchGeometry.dividerHeight
+        Layout.minimumHeight: SearchGeometry.dividerHeight
+        Layout.maximumHeight: SearchGeometry.dividerHeight
         color: Colors.divider
     }
-    Item { Layout.preferredHeight: SearchGeometry.resultsGap }
+    Item {
+        Layout.minimumHeight: SearchGeometry.resultsGap
+        Layout.maximumHeight: SearchGeometry.resultsGap
+    }
+    Text {
+        visible: !root.hasResults
+        Layout.fillWidth: true
+        Layout.preferredHeight: SearchGeometry.rowHeight
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+        text: "No results"
+        font: Typography.searchInput
+        color: Colors.textMuted
+    }
     ListView {
         id: results
+        visible: root.hasResults
         Layout.fillWidth: true
         Layout.fillHeight: true
+        Layout.minimumHeight: 0
         clip: true
         spacing: SearchGeometry.rowGap
         model: ScriptModel {

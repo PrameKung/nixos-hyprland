@@ -10,7 +10,8 @@ Preset {
     required property SearchContentCache contentCache
     wantsKeyboardFocus: effectiveState === "expanded"
     normalSize: Qt.size(140, 36)
-    expandedSize: Qt.size(480, 334)
+    expandedSize: Qt.size(480, SearchGeometry.contentHeight(Services.ApplicationSearch.results.length)
+        + 2 * Geometry.pillExpandedContentInset)
     leftIcon: Component {
         Image {
             source: "../../../assets/icons/search 1.svg"
