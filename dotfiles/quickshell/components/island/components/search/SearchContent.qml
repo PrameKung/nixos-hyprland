@@ -61,6 +61,7 @@ ColumnLayout {
     RowLayout {
         Layout.alignment: Qt.AlignTop
         Layout.fillWidth: true
+        Layout.fillHeight: false
         Layout.preferredHeight: SearchGeometry.inputHeight
         Layout.maximumHeight: SearchGeometry.inputHeight
         Layout.minimumHeight: SearchGeometry.inputHeight
@@ -95,12 +96,16 @@ ColumnLayout {
         }
     }
     Item {
+        Layout.fillHeight: false
         Layout.minimumHeight: SearchGeometry.dividerGap
+        Layout.preferredHeight: SearchGeometry.dividerGap
         Layout.maximumHeight: SearchGeometry.dividerGap
     }
     Rectangle {
         Layout.fillWidth: true
+        Layout.fillHeight: false
         Layout.minimumHeight: SearchGeometry.dividerHeight
+        Layout.preferredHeight: SearchGeometry.dividerHeight
         Layout.maximumHeight: SearchGeometry.dividerHeight
         color: Colors.divider
     }
@@ -108,24 +113,24 @@ ColumnLayout {
         Layout.minimumHeight: SearchGeometry.resultsGap
         Layout.maximumHeight: SearchGeometry.resultsGap
     }
-    Text {
-        visible: !root.hasResults
-        Layout.fillWidth: true
-        Layout.preferredHeight: SearchGeometry.rowHeight
-        horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
-        text: "No results"
-        font: Typography.searchInput
-        color: Colors.textMuted
-    }
     ListView {
         id: results
-        visible: root.hasResults
         Layout.fillWidth: true
         Layout.fillHeight: true
         Layout.minimumHeight: 0
         clip: true
         spacing: SearchGeometry.rowGap
+        Text {
+            parent: results
+            visible: !root.hasResults
+            width: results.width
+            height: SearchGeometry.rowHeight
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            text: "No results"
+            font: Typography.searchInput
+            color: Colors.textMuted
+        }
         model: ScriptModel {
             values: Services.ApplicationSearch.results
             // Reset after ListView has consumed the new model, including
