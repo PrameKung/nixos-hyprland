@@ -29,7 +29,7 @@ let
       zathura
       imv
       mpv
-      vesktop
+      unstable.vesktop
       mission-center
     ];
 
