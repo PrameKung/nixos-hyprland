@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Effects
+import "../island" as Island
 import "../island/theme" as Theme
 
 Item {
@@ -150,7 +151,7 @@ Item {
                 font: Theme.Typography.body
                 echoMode: root.responseVisible ? TextInput.Normal : TextInput.Password
                 passwordCharacter: "•"
-                passwordMaskDelay: 0
+                passwordMaskDelay: Island.Settings.passwordMaskDelayMs
                 selectByMouse: true
                 clip: true
                 activeFocusOnTab: true

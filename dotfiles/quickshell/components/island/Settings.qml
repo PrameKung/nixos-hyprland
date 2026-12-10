@@ -12,6 +12,10 @@ QtObject {
     readonly property string presentationStyle: preferences.presentationStyle ?? "pill"
     readonly property string defaultPreset: preferences.defaultPreset ?? "clock"
     readonly property int workspaceDisplayDurationMs: preferences.workspaceDisplayDurationMs ?? 2000
+    readonly property int soundDisplayDurationMs: preferences.soundDisplayDurationMs ?? 2000
+    readonly property int notificationDisplayDurationMs: preferences.notificationDisplayDurationMs ?? 5000
+    readonly property int destructiveHoldDurationMs: preferences.destructiveHoldDurationMs ?? 700
+    readonly property int passwordMaskDelayMs: lockPreferences.passwordMaskDelayMs ?? 0
     readonly property string lockWallpaperPath: lockPreferences.wallpaperPath ?? ""
     readonly property url lockWallpaperSource: {
         const path = lockWallpaperPath;
@@ -27,6 +31,11 @@ QtObject {
     property var preferences: ({})
     property string errorMessage: ""
 
+    function validDuration(value, minimum = 1): bool {
+        return value === undefined
+            || (Number.isInteger(value) && value >= minimum && value <= 2147483647);
+    }
+
     function loadPreferences(source: string): void {
         try {
             const document = JSON.parse(source);
@@ -38,15 +47,16 @@ QtObject {
                     && !presentationStyles.includes(island.presentationStyle))
                 || (island.defaultPreset !== undefined
                     && !defaultPresets.includes(island.defaultPreset))
-                || (island.workspaceDisplayDurationMs !== undefined
-                    && (!Number.isInteger(island.workspaceDisplayDurationMs)
-                        || island.workspaceDisplayDurationMs < 1
-                        || island.workspaceDisplayDurationMs > 2147483647)))
+                || !validDuration(island.workspaceDisplayDurationMs)
+                || !validDuration(island.soundDisplayDurationMs)
+                || !validDuration(island.notificationDisplayDurationMs)
+                || !validDuration(island.destructiveHoldDurationMs))
                 throw new Error("Invalid Island preferences");
             const lockScreen = document.lockScreen ?? {};
             if (typeof lockScreen !== "object" || Array.isArray(lockScreen)
                 || (lockScreen.wallpaperPath !== undefined
-                    && typeof lockScreen.wallpaperPath !== "string"))
+                    && typeof lockScreen.wallpaperPath !== "string")
+                || !validDuration(lockScreen.passwordMaskDelayMs, 0))
                 throw new Error("Invalid lock-screen preferences");
             lockPreferences = lockScreen;
             preferences = island;

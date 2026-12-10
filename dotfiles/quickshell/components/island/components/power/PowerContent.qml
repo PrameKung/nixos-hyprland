@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
+import "../.." as Island
 import "../../theme"
 
 FocusScope {
@@ -54,7 +55,7 @@ FocusScope {
     Timer {
         id: keyboardHold
         property int key: 0
-        interval: PowerGeometry.destructiveHoldDuration
+        interval: Island.Settings.destructiveHoldDurationMs
         onTriggered: root.activated(root.actions[root.selectedIndex].action)
     }
 
@@ -140,7 +141,7 @@ FocusScope {
                     }
                     Timer {
                         id: pointerHold
-                        interval: PowerGeometry.destructiveHoldDuration
+                        interval: Island.Settings.destructiveHoldDurationMs
                         onTriggered: {
                             if (pointer.pressed && pointer.containsMouse && root.selectedIndex === tile.index)
                                 root.activated(tile.modelData.action);

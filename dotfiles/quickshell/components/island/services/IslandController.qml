@@ -12,7 +12,6 @@ QtObject {
     readonly property string currentPreset: runtime.preset || Island.Settings.defaultPreset
     readonly property string currentState: runtime.state
     readonly property bool isTransient: dismissal.running
-    readonly property int workspacePopupDurationMs: Island.Settings.workspaceDisplayDurationMs
     readonly property Notification activeNotification: runtime.notification
     readonly property PwNode soundSink: Pipewire.defaultAudioSink
     readonly property PwNodeAudio soundAudio: soundSink?.ready ? soundSink.audio : null
@@ -23,7 +22,7 @@ QtObject {
 
     function showSoundChange(): void {
         if (currentPreset !== "sound" || isTransient)
-            showPreset("sound", "normal", 2000);
+            showPreset("sound", "normal", Island.Settings.soundDisplayDurationMs);
     }
 
     readonly property Connections soundEvents: Connections {
@@ -100,7 +99,7 @@ QtObject {
         id: notificationExpiry
         interval: root.activeNotification?.expireTimeout > 0
             ? Math.min(2147483647, root.activeNotification.expireTimeout)
-            : 5000
+            : Island.Settings.notificationDisplayDurationMs
         onTriggered: root.activeNotification?.expire()
     }
 
@@ -168,7 +167,7 @@ QtObject {
                 && (root.currentPreset === "appsearch" || root.currentPreset === "power"))
                 root.dismiss();
             if (root.currentState !== "expanded")
-                root.showPreset("workspace", "normal", root.workspacePopupDurationMs);
+                root.showPreset("workspace", "normal", Island.Settings.workspaceDisplayDurationMs);
         }
     }
 
