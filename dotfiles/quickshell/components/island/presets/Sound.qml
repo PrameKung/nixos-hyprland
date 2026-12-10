@@ -14,7 +14,7 @@ Preset {
     readonly property real volume: Math.min(1, Math.max(0, audio?.volume ?? 0))
     readonly property bool muted: audio?.muted ?? false
 
-    normalSize: Qt.size(Geometry.soundWidth, Geometry.pillCompactHeight)
+    normalSize: Qt.size(Geometry.sliderPresetWidth, Geometry.pillCompactHeight)
 
     leftIcon: Component {
         Controls.Button {
@@ -34,76 +34,17 @@ Preset {
     }
 
     normalContent: Component {
-        Item {
-            Controls.Slider {
-                id: slider
-                property real fillFraction: root.muted ? 0 : visualPosition
-
-                anchors {
-                    left: parent.left
-                    leftMargin: Geometry.soundTrackInset
-                    right: percentage.left
-                    rightMargin: Geometry.soundTrackInset
-                    top: parent.top
-                    bottom: parent.bottom
+        PercentageSlider {
+            level: root.volume
+            available: root.audio !== null
+            zeroFill: root.muted
+            label: "Output volume"
+            onAdjusted: value => {
+                if (root.audio) {
+                    root.audio.volume = value;
+                    if (root.muted)
+                        root.audio.muted = false;
                 }
-                padding: 0
-                enabled: root.audio !== null
-                from: 0
-                to: 1
-                stepSize: 0.01
-                Accessible.name: "Output volume"
-                onMoved: {
-                    if (root.audio) {
-                        root.audio.volume = value;
-                        if (root.muted)
-                            root.audio.muted = false;
-                    }
-                }
-
-                handle: Item {}
-
-                // Sink updates can arrive between pointer moves.
-                Binding on value {
-                    when: !slider.pressed
-                    value: root.volume
-                    restoreMode: Binding.RestoreNone
-                }
-
-                Behavior on fillFraction {
-                    enabled: !slider.pressed
-                    NumberAnimation {
-                        duration: Geometry.selectionMoveDuration
-                        easing.type: Easing.OutCubic
-                    }
-                }
-
-                background: Rectangle {
-                    y: (slider.height - height) / 2
-                    width: slider.width
-                    height: Geometry.soundTrackHeight
-                    radius: height / 2
-                    color: Colors.soundTrack
-
-                    Rectangle {
-                        width: parent.width * slider.fillFraction
-                        height: parent.height
-                        radius: parent.radius
-                        color: Colors.textPrimary
-                    }
-                }
-            }
-
-            Text {
-                id: percentage
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                width: Geometry.soundPercentageWidth
-                text: root.audio ? Math.round(slider.fillFraction * 100) : "—"
-                font: Typography.soundPercentage
-                color: Colors.textPrimary
-                horizontalAlignment: Text.AlignHCenter
-                elide: Text.ElideRight
             }
         }
     }

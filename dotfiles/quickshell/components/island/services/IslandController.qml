@@ -155,6 +155,24 @@ QtObject {
         }
     }
 
+    readonly property IpcHandler brightnessIpc: IpcHandler {
+        target: "islandBrightness"
+        function open(): bool {
+            BrightnessSource.refresh();
+            return root.showPreset("brightness");
+        }
+        function update(report: string): bool {
+            if (!BrightnessSource.update(report))
+                return false;
+            if (root.currentPreset !== "brightness" || root.isTransient)
+                return root.showPreset("brightness", "normal", Island.Settings.brightnessDisplayDurationMs);
+            return true;
+        }
+        function close(): void {
+            if (root.currentPreset === "brightness") root.dismiss();
+        }
+    }
+
     readonly property Timer dismissal: Timer {
         repeat: false
         onTriggered: root.dismiss()

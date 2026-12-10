@@ -5,6 +5,7 @@
     "defaultPreset": "clock",
     "workspaceDisplayDurationMs": 1000,
     "soundDisplayDurationMs": 1500,
+    "brightnessDisplayDurationMs": 1500,
     "notificationDisplayDurationMs": 5000,
     "destructiveHoldDurationMs": 700
   },

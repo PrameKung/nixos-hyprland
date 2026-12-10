@@ -23,7 +23,8 @@ Scope {
         notification: notificationPreset,
         workspace: workspacePreset,
         power: powerPreset,
-        sound: soundPreset
+        sound: soundPreset,
+        brightness: brightnessPreset
     })
     readonly property Component selectedPreset: presetComponents[Services.IslandController.currentPreset] ?? null
 
@@ -156,5 +157,11 @@ Scope {
         id: soundPreset
 
         Presets.Sound {}
+    }
+
+    Component {
+        id: brightnessPreset
+
+        Presets.Brightness {}
     }
 }

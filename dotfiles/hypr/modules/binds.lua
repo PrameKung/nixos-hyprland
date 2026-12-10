@@ -64,14 +64,17 @@ hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ to
   locked = true,
   repeating = true,
 })
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl --device amdgpu_bl2 set 5%+"), {
-  locked = true,
-  repeating = true,
-})
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl --device amdgpu_bl2 set 5%-"), {
-  locked = true,
-  repeating = true,
-})
+local function bind_brightness(key, adjustment)
+  local command = 'report=$(brightnessctl --class backlight --machine-readable set ' .. adjustment
+    .. ') && qs ipc call islandBrightness update "$report" >/dev/null 2>&1'
+  hl.bind(key, hl.dsp.exec_cmd(command), {
+    locked = true,
+    repeating = true,
+  })
+end
+
+bind_brightness("XF86MonBrightnessUp", "5%+")
+bind_brightness("XF86MonBrightnessDown", "5%-")
 hl.bind("switch:on:Lid Switch", hl.dsp.exec_cmd("qs ipc call lock lock"), {
   locked = true,
 })

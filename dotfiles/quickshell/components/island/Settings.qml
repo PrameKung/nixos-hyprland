@@ -7,12 +7,13 @@ QtObject {
     id: root
 
     readonly property var presentationStyles: ["pill", "notch", "topbar"]
-    readonly property var defaultPresets: ["clock", "notification", "workspace", "appsearch", "power", "sound"]
+    readonly property var defaultPresets: ["clock", "notification", "workspace", "appsearch", "power", "sound", "brightness"]
 
     readonly property string presentationStyle: preferences.presentationStyle ?? "pill"
     readonly property string defaultPreset: preferences.defaultPreset ?? "clock"
     readonly property int workspaceDisplayDurationMs: preferences.workspaceDisplayDurationMs ?? 2000
     readonly property int soundDisplayDurationMs: preferences.soundDisplayDurationMs ?? 2000
+    readonly property int brightnessDisplayDurationMs: preferences.brightnessDisplayDurationMs ?? 1500
     readonly property int notificationDisplayDurationMs: preferences.notificationDisplayDurationMs ?? 5000
     readonly property int destructiveHoldDurationMs: preferences.destructiveHoldDurationMs ?? 700
     readonly property int passwordMaskDelayMs: lockPreferences.passwordMaskDelayMs ?? 0
@@ -49,6 +50,7 @@ QtObject {
                     && !defaultPresets.includes(island.defaultPreset))
                 || !validDuration(island.workspaceDisplayDurationMs)
                 || !validDuration(island.soundDisplayDurationMs)
+                || !validDuration(island.brightnessDisplayDurationMs)
                 || !validDuration(island.notificationDisplayDurationMs)
                 || !validDuration(island.destructiveHoldDurationMs))
                 throw new Error("Invalid Island preferences");

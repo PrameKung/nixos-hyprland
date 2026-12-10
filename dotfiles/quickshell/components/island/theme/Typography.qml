@@ -32,7 +32,7 @@ QtObject {
     })
 
     readonly property font compactLabel: primaryLabel
-    readonly property font soundPercentage: Qt.font({
+    readonly property font sliderPercentage: Qt.font({
         family: family,
         pixelSize: 12,
         weight: Font.Bold

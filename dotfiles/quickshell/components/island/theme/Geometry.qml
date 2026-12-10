@@ -13,11 +13,11 @@ QtObject {
     readonly property int presetIconSize: 20
     readonly property int selectionMoveDuration: 160
 
-    // Figma 206:147. The sound preset gives the flexible track 60 px more room.
-    readonly property int soundWidth: 200
-    readonly property int soundTrackHeight: 4
-    readonly property int soundTrackInset: 8
-    readonly property int soundPercentageWidth: 24
+    // Figma 206:147. Slider presets give the flexible track 60 px more room.
+    readonly property int sliderPresetWidth: 200
+    readonly property int sliderTrackHeight: 4
+    readonly property int sliderTrackInset: 8
+    readonly property int sliderPercentageWidth: 24
     readonly property int pillIconSize: presetIconSize
     readonly property int pillIconOnlySize: 36
 
