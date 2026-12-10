@@ -37,6 +37,7 @@ Preset {
         Item {
             Controls.Slider {
                 id: slider
+                property real fillFraction: root.muted ? 0 : visualPosition
 
                 anchors {
                     left: parent.left
@@ -51,7 +52,6 @@ Preset {
                 from: 0
                 to: 1
                 stepSize: 0.01
-                value: root.volume
                 Accessible.name: "Output volume"
                 onMoved: {
                     if (root.audio) {
@@ -63,6 +63,21 @@ Preset {
 
                 handle: Item {}
 
+                // Sink updates can arrive between pointer moves.
+                Binding on value {
+                    when: !slider.pressed
+                    value: root.volume
+                    restoreMode: Binding.RestoreNone
+                }
+
+                Behavior on fillFraction {
+                    enabled: !slider.pressed
+                    NumberAnimation {
+                        duration: Geometry.selectionMoveDuration
+                        easing.type: Easing.OutCubic
+                    }
+                }
+
                 background: Rectangle {
                     y: (slider.height - height) / 2
                     width: slider.width
@@ -71,7 +86,7 @@ Preset {
                     color: Colors.soundTrack
 
                     Rectangle {
-                        width: parent.width * (root.muted ? 0 : slider.visualPosition)
+                        width: parent.width * slider.fillFraction
                         height: parent.height
                         radius: parent.radius
                         color: Colors.textPrimary
@@ -84,10 +99,10 @@ Preset {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 width: Geometry.soundPercentageWidth
-                text: root.audio ? Math.round(root.volume * 100) + "%" : "—"
+                text: root.audio ? Math.round(slider.value * 100) : "—"
                 font: Typography.soundPercentage
                 color: root.muted ? Colors.volumeMuted : Colors.textPrimary
-                horizontalAlignment: Text.AlignRight
+                horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
             }
         }

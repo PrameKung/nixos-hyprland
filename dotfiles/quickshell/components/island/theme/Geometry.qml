@@ -17,7 +17,7 @@ QtObject {
     readonly property int soundWidth: 200
     readonly property int soundTrackHeight: 4
     readonly property int soundTrackInset: 8
-    readonly property int soundPercentageWidth: 28
+    readonly property int soundPercentageWidth: 20
     readonly property int pillIconSize: presetIconSize
     readonly property int pillIconOnlySize: 36
 
