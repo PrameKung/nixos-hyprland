@@ -17,6 +17,7 @@ QtObject {
     readonly property color destructiveAction: "#FF9B9B"
     readonly property color destructiveActionHighlight: "#211212"
     readonly property color volumeMuted: "#DB2626"
+    readonly property color soundTrack: "#262626"
     readonly property color brightness: "#F59E0A"
 
     // Draw the black overlay above its underlying background, below content.

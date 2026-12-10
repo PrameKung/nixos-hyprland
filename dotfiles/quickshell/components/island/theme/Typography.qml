@@ -32,6 +32,11 @@ QtObject {
     })
 
     readonly property font compactLabel: primaryLabel
+    readonly property font soundPercentage: Qt.font({
+        family: "Inter",
+        pixelSize: 10,
+        weight: Font.Bold
+    })
     readonly property string notificationFamily: "Inter"
     readonly property font notificationTitle: Qt.font({
         family: notificationFamily,

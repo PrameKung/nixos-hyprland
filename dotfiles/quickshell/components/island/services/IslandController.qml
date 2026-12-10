@@ -130,6 +130,14 @@ QtObject {
         }
     }
 
+    readonly property IpcHandler soundIpc: IpcHandler {
+        target: "islandSound"
+        function open(): bool { return root.showPreset("sound"); }
+        function close(): void {
+            if (root.currentPreset === "sound") root.dismiss();
+        }
+    }
+
     readonly property Timer dismissal: Timer {
         repeat: false
         onTriggered: root.dismiss()
