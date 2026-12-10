@@ -33,28 +33,15 @@ QtObject {
 
     readonly property font compactLabel: primaryLabel
     readonly property font soundPercentage: Qt.font({
-        family: "Inter",
+        family: family,
         pixelSize: 12,
         weight: Font.Bold
     })
-    readonly property string notificationFamily: "Inter"
-    readonly property font notificationTitle: Qt.font({
-        family: notificationFamily,
-        pixelSize: 14,
-        weight: Font.Bold
-    })
-    readonly property font notificationBody: Qt.font({
-        family: notificationFamily,
-        pixelSize: 14,
-        weight: Font.Normal
-    })
+    readonly property font notificationTitle: primaryLabel
+    readonly property font notificationBody: body
     readonly property font searchInput: body
     readonly property font resultSecondary: secondary
     readonly property font powerLabel: actionLabel
-    readonly property font buttonLabel: Qt.font({
-        family: notificationFamily,
-        pixelSize: 12,
-        weight: Font.DemiBold
-    })
+    readonly property font buttonLabel: actionLabel
     readonly property font wallpaperFooter: secondary
 }
