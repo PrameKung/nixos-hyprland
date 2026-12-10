@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell.Io
 import Quickshell.Services.Notifications
+import Quickshell.Services.Pipewire
 import ".." as Island
 
 QtObject {
@@ -13,6 +14,23 @@ QtObject {
     readonly property bool isTransient: dismissal.running
     readonly property int workspacePopupDurationMs: Island.Settings.workspaceDisplayDurationMs
     readonly property Notification activeNotification: runtime.notification
+    readonly property PwNode soundSink: Pipewire.defaultAudioSink
+    readonly property PwNodeAudio soundAudio: soundSink?.ready ? soundSink.audio : null
+
+    readonly property PwObjectTracker soundTracker: PwObjectTracker {
+        objects: root.soundSink ? [root.soundSink] : []
+    }
+
+    function showSoundChange(): void {
+        if (currentPreset !== "sound" || isTransient)
+            showPreset("sound", "normal", 2000);
+    }
+
+    readonly property Connections soundEvents: Connections {
+        target: root.soundAudio
+        function onVolumesChanged() { root.showSoundChange(); }
+        function onMutedChanged() { root.showSoundChange(); }
+    }
 
     // Runtime state is separate from persistent user preferences.
     readonly property QtObject runtime: QtObject {

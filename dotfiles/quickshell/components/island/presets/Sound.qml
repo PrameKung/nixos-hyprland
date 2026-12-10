@@ -4,21 +4,17 @@ import QtQuick
 import QtQuick.Controls.Basic as Controls
 import Quickshell.Services.Pipewire
 import "../components"
+import "../services" as Services
 import "../theme"
 
 Preset {
     id: root
 
-    readonly property PwNode sink: Pipewire.defaultAudioSink
-    readonly property PwNodeAudio audio: sink?.ready ? sink.audio : null
+    readonly property PwNodeAudio audio: Services.IslandController.soundAudio
     readonly property real volume: Math.min(1, Math.max(0, audio?.volume ?? 0))
     readonly property bool muted: audio?.muted ?? false
 
     normalSize: Qt.size(Geometry.soundWidth, Geometry.pillCompactHeight)
-
-    PwObjectTracker {
-        objects: root.sink ? [root.sink] : []
-    }
 
     leftIcon: Component {
         Controls.Button {
