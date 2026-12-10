@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "../animations" as IslandAnimations
 import "../theme"
 
 Item {
@@ -40,6 +41,19 @@ Item {
         : supportedStates.includes("compact") ? "compact"
         : supportedStates.includes("expanded") ? "expanded" : ""
     readonly property Item contentItem: contentLoader.item
+
+    opacity: 0
+    Component.onCompleted: fade.start()
+    onEffectiveStateChanged: {
+        if (fade?.targetItem)
+            fade.restart();
+    }
+
+    IslandAnimations.TextFade {
+        id: fade
+        targetItem: root
+        fadeOut: false
+    }
 
     signal stateRequested(string targetState)
     signal dismissRequested()

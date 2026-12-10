@@ -13,7 +13,7 @@ Text {
     property string displayedValue
 
     text: displayedValue
-    opacity: 0
+    opacity: animateChanges ? 0 : 1
 
     onValueChanged: {
         if (!initialized)
@@ -31,8 +31,10 @@ Text {
     Component.onCompleted: {
         initialized = true;
         displayedValue = value;
-        fade.fadeOut = false;
-        fade.start();
+        if (animateChanges) {
+            fade.fadeOut = false;
+            fade.start();
+        }
     }
 
     IslandAnimations.TextFade {

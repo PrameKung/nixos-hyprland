@@ -125,15 +125,11 @@ Both dimensions use the same spring; top bar stays fixed. All styles' exclusive 
 at 36 px during expansion.
 Hyprland's Island layer animation remains disabled.
 
-`components/FadingText.qml` uses reusable `animations/TextFade.qml` for compact
-labels. Bind `value` instead of `text`: changes fade the old label out for 100 ms,
-replace it, then fade the latest value in for 100 ms, using linear easing.
-New labels fade in. Interrupted changes restart from current opacity and use the
-latest value at the midpoint. Clock and workspace use it.
-Clock sets `animateChanges: false` so time updates are immediate; its initial
-fade-in remains enabled.
-Destroying a preset still unloads its old label immediately; this is not a
-cross-preset exit transition. Icons and notification controls do not fade.
+`components/Preset.qml` uses `animations/TextFade.qml` to fade incoming
+preset content in over 240 ms when switching presets or states. The fade covers
+labels, icons, and controls across all three presentation styles. Outgoing
+content unloads immediately, and the surface resize retains its spring.
+Clock and workspace update their labels immediately while visible.
 
 `styles/Pill.qml` provides the compact panel window with a rounded input region.
 Set its `screen` and `contentComponent` (for example `Component { Clock {} }`).
