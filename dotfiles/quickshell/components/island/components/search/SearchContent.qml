@@ -10,6 +10,8 @@ import "../../services" as Services
 ColumnLayout {
     id: root
     signal dismissed()
+    property bool clipboard: false
+    readonly property var source: clipboard ? Services.ClipboardHistory : Services.ApplicationSearch
     property bool active: true
     property bool keyboardFocusEnabled: true
     readonly property bool hasResults: results.count > 0
@@ -53,13 +55,20 @@ ColumnLayout {
             results.currentIndex = index;
     }
     function launch(): void {
-        if (Services.ApplicationSearch.launch(results.currentIndex))
+        if (root.clipboard) {
+            if (results.currentItem)
+                Services.ClipboardHistory.activate(results.currentItem.entry);
+        } else if (Services.ApplicationSearch.launch(results.currentIndex))
             root.dismissed();
     }
     function moveSelection(delta: int): void {
         if (!results.count) return;
         results.currentIndex = Math.max(0, Math.min(results.count - 1,
             results.currentIndex + delta));
+    }
+    Connections {
+        target: root.clipboard && root.active ? Services.ClipboardHistory : null
+        function onRestored() { root.dismissed(); }
     }
     RowLayout {
         Layout.alignment: Qt.AlignTop
@@ -84,12 +93,12 @@ ColumnLayout {
             padding: 0
             font: Typography.searchInput
             color: Colors.textPrimary
-            placeholderText: "Search apps and commands..."
+            placeholderText: root.clipboard ? "Search clipboard history..." : "Search apps and commands..."
             placeholderTextColor: Colors.textMuted
             background: Item {}
             selectByMouse: true
-            text: Services.ApplicationSearch.query
-            onTextEdited: Services.ApplicationSearch.query = text
+            text: root.source.query
+            onTextEdited: root.source.query = text
             onAccepted: root.launch()
             Keys.onDownPressed: root.moveSelection(1)
             Keys.onUpPressed: root.moveSelection(-1)
@@ -125,17 +134,24 @@ ColumnLayout {
         spacing: SearchGeometry.rowGap
         Text {
             parent: results
-            visible: !root.hasResults
+            visible: !root.hasResults || (root.clipboard && !!Services.ClipboardHistory.errorMessage)
+            z: 3
+            Rectangle {
+                anchors.fill: parent
+                z: -1
+                color: Colors.islandBg
+            }
             width: results.width
             height: SearchGeometry.rowHeight
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            text: "No results"
+            text: root.clipboard && Services.ClipboardHistory.errorMessage
+                ? Services.ClipboardHistory.errorMessage : "No results"
             font: Typography.searchInput
             color: Colors.textMuted
         }
         model: ScriptModel {
-            values: Services.ApplicationSearch.results
+            values: root.source.results
             // Reset after ListView has consumed the new model, including
             // replacements that leave the number of results unchanged.
             onValuesChanged: Qt.callLater(root.resetSelection)
@@ -166,6 +182,8 @@ ColumnLayout {
             required property int index
             width: results.width
             entry: modelData
+            clipboard: root.clipboard
+            previewEnabled: root.active
             onActivated: {
                 results.currentIndex = index;
                 root.launch();

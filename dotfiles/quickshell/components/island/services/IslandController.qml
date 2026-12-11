@@ -39,6 +39,8 @@ QtObject {
     }
 
     function supportsState(preset: string, state: string): bool {
+        if (preset === "clipboard")
+            return state === "expanded" && Island.Settings.presentationStyle !== "topbar";
         if (!Island.Settings.defaultPresets.includes(preset))
             return false;
         if (state === "normal")
@@ -132,6 +134,20 @@ QtObject {
         }
     }
 
+    readonly property IpcHandler clipboardIpc: IpcHandler {
+        target: "islandClipboard"
+        function toggle(): bool {
+            if (root.currentPreset === "clipboard") {
+                root.dismiss();
+                return true;
+            }
+            if (!root.showPreset("clipboard", "expanded"))
+                return false;
+            ClipboardHistory.refresh();
+            return true;
+        }
+    }
+
     readonly property IpcHandler powerIpc: IpcHandler {
         target: "islandPower"
         function open(): bool { return root.showPreset("power", "expanded"); }
@@ -182,7 +198,7 @@ QtObject {
         target: WorkspaceSource
         function onWorkspaceChanged(workspaceId, workspaceName) {
             if (root.currentState === "expanded"
-                && (root.currentPreset === "appsearch" || root.currentPreset === "power"))
+                && ["appsearch", "clipboard", "power"].includes(root.currentPreset))
                 root.dismiss();
             if (root.currentState !== "expanded")
                 root.showPreset("workspace", "normal", Island.Settings.workspaceDisplayDurationMs);
@@ -192,8 +208,12 @@ QtObject {
     readonly property Connections settingsChanges: Connections {
         target: Island.Settings
         function onPresentationStyleChanged() {
-            if (!root.supportsState(root.currentPreset, root.currentState))
-                root.runtime.state = "normal";
+            if (!root.supportsState(root.currentPreset, root.currentState)) {
+                if (root.currentPreset === "clipboard")
+                    root.dismiss();
+                else
+                    root.runtime.state = "normal";
+            }
         }
         function onDefaultPresetChanged() {
             if (!root.runtime.preset)

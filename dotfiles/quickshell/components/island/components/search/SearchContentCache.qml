@@ -6,6 +6,7 @@ Item {
     id: root
     visible: false
 
+    property bool clipboard: false
     property bool keyboardFocusEnabled: true
     readonly property Item contentItem: contentLoader.item
     property Item host: null
@@ -49,6 +50,7 @@ Item {
         height: root.host ? root.host.height : root.retainedHeight
         sourceComponent: Component {
             SearchContent {
+                clipboard: root.clipboard
                 active: root.host !== null
                 keyboardFocusEnabled: root.keyboardFocusEnabled
                 onDismissed: root.dismissed()

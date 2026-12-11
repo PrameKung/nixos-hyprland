@@ -8,9 +8,11 @@ import "../services" as Services
 Preset {
     id: root
     required property SearchContentCache contentCache
+    readonly property bool clipboard: contentCache.clipboard
     wantsKeyboardFocus: effectiveState === "expanded"
     normalSize: Qt.size(140, 36)
-    expandedSize: Qt.size(480, SearchGeometry.contentHeight(Services.ApplicationSearch.results.length)
+    expandedSize: Qt.size(480, SearchGeometry.contentHeight(root.clipboard
+        ? Services.ClipboardHistory.results : Services.ApplicationSearch.results)
         + 2 * Geometry.pillExpandedContentInset)
     leftIcon: Component {
         Image {
@@ -20,7 +22,7 @@ Preset {
     }
     normalContent: Component {
         Text {
-            text: "Search"
+            text: root.clipboard ? "Clipboard" : "Search"
             font: Typography.primaryLabel
             color: Colors.textPrimary
             textFormat: Text.PlainText
@@ -47,7 +49,10 @@ Preset {
     TapHandler {
         enabled: root.effectiveState !== "expanded" && root.expandedEnabled
         onTapped: {
-            Services.ApplicationSearch.query = "";
+            if (root.clipboard)
+                Services.ClipboardHistory.refresh();
+            else
+                Services.ApplicationSearch.query = "";
             root.stateRequested("expanded");
         }
     }

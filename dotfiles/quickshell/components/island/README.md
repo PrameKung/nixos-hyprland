@@ -193,6 +193,14 @@ preset in `settings.json`; click its normal label to expand on pill/notch.
 Only the first screen's expanded search requests keyboard focus.
 Hyprland's Alt+Space binding toggles this search through `islandSearch` IPC.
 
+Super+V toggles clipboard history through `islandClipboard` IPC in pill and
+notch styles. Type to filter the history, use the arrow keys to select a row,
+and press Enter to copy the entry back to the clipboard. Type `>clear` and
+press Enter to delete all saved entries. Image entries show
+a taller preview. Other entries show the description provided by `cliphist`.
+Hyprland starts `wl-paste --watch cliphist store` to record the clipboard's
+preferred offered format. Super+Shift+V toggles window floating.
+
 Figma MCP was rate-limited during implementation; geometry follows the inspected
 measurements in `AGENTS.md`. Exact placeholder copy and a fresh visual comparison
 remain unverified. App icons and descriptions use installed desktop entry data.

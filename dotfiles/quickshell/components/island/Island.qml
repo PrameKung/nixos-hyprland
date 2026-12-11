@@ -44,6 +44,18 @@ Scope {
                 keyboardFocusEnabled: styleLoader.modelData.name === Quickshell.screens[0]?.name
             }
 
+            Search.SearchContentCache {
+                id: clipboardCache
+                clipboard: true
+                parent: searchCache.parent
+                keyboardFocusEnabled: searchCache.keyboardFocusEnabled
+            }
+
+            Component {
+                id: clipboardPreset
+                Presets.AppSearch { contentCache: clipboardCache }
+            }
+
             Component {
                 id: appSearchPreset
                 Presets.AppSearch { contentCache: searchCache }
@@ -53,7 +65,8 @@ Scope {
                 target: styleLoader.item
                 property: "contentComponent"
                 value: Services.IslandController.currentPreset === "appsearch"
-                    ? appSearchPreset : root.selectedPreset
+                    ? appSearchPreset : Services.IslandController.currentPreset === "clipboard"
+                    ? clipboardPreset : root.selectedPreset
                 when: styleLoader.status === Loader.Ready
             }
 

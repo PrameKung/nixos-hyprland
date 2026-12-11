@@ -8,7 +8,8 @@ hl.bind(mod .. " + Q", hl.dsp.window.close())
 hl.bind(mod .. " + F", hl.dsp.window.fullscreen({ action = "toggle" }))
 hl.bind(mod .. " + L", hl.dsp.exec_cmd("qs ipc call lock lock"))
 hl.bind(mod .. " + ESCAPE", hl.dsp.exec_cmd("qs ipc call islandPower toggle"))
-hl.bind(mod .. " + V", hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mod .. " + V", hl.dsp.exec_cmd("qs ipc call islandClipboard toggle"))
+hl.bind(mod .. " + SHIFT + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mod .. " + P", hl.dsp.window.pseudo({ action = "toggle" }))
 
 -- temporary bind
