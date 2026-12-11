@@ -30,6 +30,6 @@ QtObject {
     readonly property real neutralButtonOverlayOpacity: 0.20
 
     readonly property color wallpaperOverlay: "#171717"
-    readonly property real wallpaperAdjacentOverlayOpacity: 0.50
-    readonly property real wallpaperOuterOverlayOpacity: 0.75
+    readonly property real wallpaperAdjacentOverlayOpacity: 0.60
+    readonly property real wallpaperOuterOverlayOpacity: 0.80
 }
