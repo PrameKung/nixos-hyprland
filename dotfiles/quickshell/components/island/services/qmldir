@@ -4,3 +4,4 @@ singleton ApplicationSearch 1.0 ApplicationSearch.qml
 singleton PowerActions 1.0 PowerActions.qml
 singleton BrightnessSource 1.0 BrightnessSource.qml
 singleton ClipboardHistory 1.0 ClipboardHistory.qml
+singleton WallpaperSource 1.0 WallpaperSource.qml

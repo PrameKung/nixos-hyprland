@@ -127,6 +127,9 @@ PanelWindow {
             anchors.fill: parent
             anchors.margins: root.presetItem && root.presetItem.effectiveState === "expanded"
                 ? Geometry.pillExpandedContentInset : Geometry.notchContentInset
+            anchors.leftMargin: root.presetItem && root.presetItem.effectiveState === "expanded"
+                ? root.presetItem.expandedSideInset : anchors.margins
+            anchors.rightMargin: anchors.leftMargin
             sourceComponent: root.contentComponent
             clip: true
         }

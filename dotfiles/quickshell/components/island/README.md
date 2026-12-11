@@ -205,6 +205,17 @@ Figma MCP was rate-limited during implementation; geometry follows the inspected
 measurements in `AGENTS.md`. Exact placeholder copy and a fresh visual comparison
 remain unverified. App icons and descriptions use installed desktop entry data.
 
+### Wallpaper picker
+
+Run `qs ipc call islandWallpaper toggle` in pill or notch style. The picker
+scans `~/Pictures/wallpapers` recursively. Set `island.wallpaperDirectory` in
+`settings.json` to use another absolute path.
+
+Type to filter by filename. Use Up and Down or click a thumbnail to select
+it. Left and Right also browse while the search field is empty. Press Enter
+or click the selected thumbnail to apply it to all outputs using `awww`.
+Press Escape to close the picker.
+
 ### Power menu
 
 Open or toggle the power menu in the running configuration:

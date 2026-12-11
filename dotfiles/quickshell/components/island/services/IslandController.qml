@@ -39,7 +39,7 @@ QtObject {
     }
 
     function supportsState(preset: string, state: string): bool {
-        if (preset === "clipboard")
+        if (preset === "clipboard" || preset === "wallpaper")
             return state === "expanded" && Island.Settings.presentationStyle !== "topbar";
         if (!Island.Settings.defaultPresets.includes(preset))
             return false;
@@ -148,6 +148,20 @@ QtObject {
         }
     }
 
+    readonly property IpcHandler wallpaperIpc: IpcHandler {
+        target: "islandWallpaper"
+        function toggle(): bool {
+            if (root.currentPreset === "wallpaper") {
+                root.dismiss();
+                return true;
+            }
+            if (!root.showPreset("wallpaper", "expanded"))
+                return false;
+            WallpaperSource.refresh();
+            return true;
+        }
+    }
+
     readonly property IpcHandler powerIpc: IpcHandler {
         target: "islandPower"
         function open(): bool { return root.showPreset("power", "expanded"); }
@@ -198,7 +212,7 @@ QtObject {
         target: WorkspaceSource
         function onWorkspaceChanged(workspaceId, workspaceName) {
             if (root.currentState === "expanded"
-                && ["appsearch", "clipboard", "power"].includes(root.currentPreset))
+                && ["appsearch", "clipboard", "wallpaper", "power"].includes(root.currentPreset))
                 root.dismiss();
             if (root.currentState !== "expanded")
                 root.showPreset("workspace", "normal", Island.Settings.workspaceDisplayDurationMs);
@@ -209,7 +223,7 @@ QtObject {
         target: Island.Settings
         function onPresentationStyleChanged() {
             if (!root.supportsState(root.currentPreset, root.currentState)) {
-                if (root.currentPreset === "clipboard")
+                if (root.currentPreset === "clipboard" || root.currentPreset === "wallpaper")
                     root.dismiss();
                 else
                     root.runtime.state = "normal";

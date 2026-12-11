@@ -22,6 +22,7 @@ Item {
     readonly property Item rightIconItem: rightIconLoader.item
     property bool compactEnabled: true
     property bool expandedEnabled: true
+    property int expandedSideInset: Geometry.pillExpandedContentInset
     // Optional outer-size hints for floating styles; zero uses style defaults.
     property size compactSize: Qt.size(0, 0)
     property size normalSize: Qt.size(0, 0)

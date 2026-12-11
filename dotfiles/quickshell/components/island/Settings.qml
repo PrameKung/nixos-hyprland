@@ -1,6 +1,7 @@
 pragma Singleton
 
 import QtQuick
+import Quickshell
 import Quickshell.Io
 
 QtObject {
@@ -17,6 +18,8 @@ QtObject {
     readonly property int notificationDisplayDurationMs: preferences.notificationDisplayDurationMs ?? 5000
     readonly property int destructiveHoldDurationMs: preferences.destructiveHoldDurationMs ?? 700
     readonly property int passwordMaskDelayMs: lockPreferences.passwordMaskDelayMs ?? 0
+    readonly property string wallpaperDirectory: preferences.wallpaperDirectory
+        ?? Quickshell.env("HOME") + "/Pictures/wallpapers"
     readonly property string lockWallpaperPath: lockPreferences.wallpaperPath ?? ""
     readonly property url lockWallpaperSource: {
         const path = lockWallpaperPath;
@@ -48,6 +51,8 @@ QtObject {
                     && !presentationStyles.includes(island.presentationStyle))
                 || (island.defaultPreset !== undefined
                     && !defaultPresets.includes(island.defaultPreset))
+                || (island.wallpaperDirectory !== undefined
+                    && (typeof island.wallpaperDirectory !== "string" || !island.wallpaperDirectory.startsWith("/")))
                 || !validDuration(island.workspaceDisplayDurationMs)
                 || !validDuration(island.soundDisplayDurationMs)
                 || !validDuration(island.brightnessDisplayDurationMs)

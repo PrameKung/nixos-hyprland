@@ -60,6 +60,9 @@ PanelWindow {
             anchors.fill: parent
             anchors.margins: root.expanded
                 ? Geometry.pillExpandedContentInset : Geometry.pillCompactContentInset
+            anchors.leftMargin: root.expanded
+                ? root.presetItem.expandedSideInset : anchors.margins
+            anchors.rightMargin: anchors.leftMargin
             sourceComponent: root.contentComponent
             clip: true
         }

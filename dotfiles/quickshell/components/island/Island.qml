@@ -24,7 +24,8 @@ Scope {
         workspace: workspacePreset,
         power: powerPreset,
         sound: soundPreset,
-        brightness: brightnessPreset
+        brightness: brightnessPreset,
+        wallpaper: wallpaperPreset
     })
     readonly property Component selectedPreset: presetComponents[Services.IslandController.currentPreset] ?? null
 
@@ -170,6 +171,12 @@ Scope {
         id: soundPreset
 
         Presets.Sound {}
+    }
+
+    Component {
+        id: wallpaperPreset
+
+        Presets.Wallpaper {}
     }
 
     Component {

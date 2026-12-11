@@ -43,5 +43,6 @@ QtObject {
     readonly property font resultSecondary: secondary
     readonly property font powerLabel: actionLabel
     readonly property font buttonLabel: actionLabel
-    readonly property font wallpaperFooter: secondary
+    readonly property font wallpaperSearch: Qt.font({ family: "Inter", pixelSize: 14, weight: Font.Normal })
+    readonly property font wallpaperFooter: Qt.font({ family: wallpaperSearch.family, pixelSize: 12, weight: Font.Normal })
 }
