@@ -17,7 +17,8 @@ QtObject {
     function refresh(): void {
         if (scanning)
             return;
-        errorMessage = "";
+        if (!applying)
+            errorMessage = "";
         entries = [];
         scanner.exec(["find", "-H", Island.Settings.wallpaperDirectory, "-type", "f", "-print0"]);
     }
@@ -57,16 +58,21 @@ QtObject {
                 return;
             }
             root.lastAppliedPath = command[command.length - 1];
+            if (!Island.Settings.saveLockWallpaper(root.lastAppliedPath))
+                root.errorMessage = "Wallpaper applied, but the lock-screen path could not be saved";
             paletteGenerator.exec(["wallust", "run", "--", root.lastAppliedPath]);
         }
     }
 
     readonly property Process paletteGenerator: Process {
         onExited: (code, status) => {
-            if (code === 0 && status === 0)
+            if (code !== 0 || status !== 0) {
+                root.errorMessage = root.errorMessage
+                    ? "Wallpaper applied, but the lock-screen path and colors could not be updated"
+                    : "Wallpaper applied, but color generation failed";
+            } else if (!root.errorMessage) {
                 root.applied();
-            else
-                root.errorMessage = "Wallpaper applied, but color generation failed";
+            }
         }
     }
 }

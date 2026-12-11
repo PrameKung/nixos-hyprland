@@ -215,8 +215,9 @@ Type to filter by filename. Scroll over the thumbnails or use Up and Down
 to browse. Left and Right also browse while the search field is empty.
 Click any thumbnail or press Enter to apply a wallpaper to all outputs using
 `awww`.
-After the wallpaper is applied, Wallust regenerates the Kitty and Starship
-colors from the same image. Press Escape to close the picker.
+After the wallpaper is applied, the picker saves its path to
+`lockScreen.wallpaperPath` in `settings.json` and Wallust regenerates the
+Kitty and Starship colors from the same image. Press Escape to close the picker.
 
 ### Power menu
 
