@@ -26,7 +26,8 @@ QtObject {
         if (!entry || applying)
             return;
         errorMessage = "";
-        setter.exec(["awww", "img", "--", entry.path]);
+        setter.exec(["awww", "img", "--transition-type", "fade",
+            "--transition-duration", "1", "--transition-fps", "60", "--", entry.path]);
     }
 
     readonly property Process scanner: Process {
@@ -55,7 +56,7 @@ QtObject {
                 root.errorMessage = "Could not apply wallpaper";
                 return;
             }
-            root.lastAppliedPath = command[3];
+            root.lastAppliedPath = command[command.length - 1];
             paletteGenerator.exec(["wallust", "run", "--", root.lastAppliedPath]);
         }
     }

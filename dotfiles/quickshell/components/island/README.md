@@ -211,9 +211,10 @@ Run `qs ipc call islandWallpaper toggle` in pill or notch style. The picker
 scans `~/Pictures/wallpapers` recursively. Set `island.wallpaperDirectory` in
 `settings.json` to use another absolute path.
 
-Type to filter by filename. Use Up and Down or click a thumbnail to select
-it. Left and Right also browse while the search field is empty. Press Enter
-or click the selected thumbnail to apply it to all outputs using `awww`.
+Type to filter by filename. Scroll over the thumbnails or use Up and Down
+to browse. Left and Right also browse while the search field is empty.
+Click any thumbnail or press Enter to apply a wallpaper to all outputs using
+`awww`.
 After the wallpaper is applied, Wallust regenerates the Kitty and Starship
 colors from the same image. Press Escape to close the picker.
 

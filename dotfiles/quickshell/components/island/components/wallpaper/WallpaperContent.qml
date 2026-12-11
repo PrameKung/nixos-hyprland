@@ -115,11 +115,26 @@ ColumnLayout {
         id: carousel
         readonly property int slotCount: 2 * WallpaperGeometry.neighborsPerSide + 2
         readonly property int firstIndex: Math.floor(root.carouselIndex) - WallpaperGeometry.neighborsPerSide
+        property int wheelRemainder: 0
 
         Layout.fillWidth: true
         Layout.minimumHeight: WallpaperGeometry.thumbnailHeight
         Layout.maximumHeight: WallpaperGeometry.thumbnailHeight
         clip: true
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.NoButton
+            onWheel: event => {
+                const delta = event.angleDelta.y || event.angleDelta.x;
+                const angle = carousel.wheelRemainder + delta;
+                // One standard wheel notch is 120 angle units.
+                const steps = Math.trunc(angle / 120);
+                carousel.wheelRemainder = angle % 120;
+                if (steps)
+                    root.moveSelection(-steps);
+            }
+        }
 
         Repeater {
             model: carousel.slotCount
@@ -163,12 +178,7 @@ ColumnLayout {
                         }
 
                         TapHandler {
-                            onTapped: {
-                                if (slot.entryIndex === root.selectedIndex)
-                                    Services.WallpaperSource.apply(slot.entry);
-                                else
-                                    root.moveSelection(slot.entryIndex - root.selectedIndex);
-                            }
+                            onTapped: Services.WallpaperSource.apply(slot.entry)
                         }
                     }
                 }
