@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import Quickshell.Widgets
+import "../../animations" as IslandAnimations
 import "../search"
 import "../../theme"
 import "../../services" as Services
@@ -14,6 +15,9 @@ ColumnLayout {
     signal dismissed()
     property bool keyboardFocusEnabled: true
     property int selectedIndex: 0
+    property real carouselPosition: 0
+    readonly property real carouselStride: WallpaperGeometry.thumbnailWidth + WallpaperGeometry.gap
+    readonly property real carouselIndex: carouselPosition / carouselStride
     readonly property var results: {
         const words = search.text.toLowerCase().split(/\s+/).filter(Boolean);
         return Services.WallpaperSource.entries.filter(entry =>
@@ -24,10 +28,12 @@ ColumnLayout {
     spacing: WallpaperGeometry.gap
 
     onResultsChanged: {
+        slide.stop();
         const previous = search.text ? -1 : results.findIndex(entry =>
             entry.path === Services.WallpaperSource.lastAppliedPath);
         selectedIndex = previous >= 0 ? previous : search.text ? 0
             : Math.floor(Math.min(results.length, 2 * WallpaperGeometry.neighborsPerSide + 1) / 2);
+        carouselPosition = selectedIndex * carouselStride;
     }
     onKeyboardFocusEnabledChanged: {
         if (keyboardFocusEnabled)
@@ -35,7 +41,19 @@ ColumnLayout {
     }
 
     function moveSelection(delta: int): void {
-        selectedIndex = Math.max(0, Math.min(results.length - 1, selectedIndex + delta));
+        const next = Math.max(0, Math.min(results.length - 1, selectedIndex + delta));
+        if (next === selectedIndex)
+            return;
+        selectedIndex = next;
+        slide.stop();
+        slide.to = next * carouselStride;
+        slide.start();
+    }
+
+    IslandAnimations.PresetTransition {
+        id: slide
+        target: root
+        property: "carouselPosition"
     }
 
     Item {
@@ -94,56 +112,62 @@ ColumnLayout {
     }
 
     Item {
+        id: carousel
+        readonly property int slotCount: 2 * WallpaperGeometry.neighborsPerSide + 2
+        readonly property int firstIndex: Math.floor(root.carouselIndex) - WallpaperGeometry.neighborsPerSide
+
         Layout.fillWidth: true
         Layout.minimumHeight: WallpaperGeometry.thumbnailHeight
         Layout.maximumHeight: WallpaperGeometry.thumbnailHeight
         clip: true
 
-        Row {
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: WallpaperGeometry.gap
+        Repeater {
+            model: carousel.slotCount
+            delegate: Item {
+                id: slot
+                required property int index
+                // Rotate the slots so an image keeps its delegate while it moves across the viewport.
+                readonly property int entryIndex: carousel.firstIndex
+                    + (index - carousel.firstIndex % carousel.slotCount + carousel.slotCount) % carousel.slotCount
+                readonly property real offset: entryIndex - root.carouselIndex
+                readonly property real distance: Math.abs(offset)
+                readonly property var entry: root.results[entryIndex] ?? null
+                width: WallpaperGeometry.thumbnailWidth
+                height: WallpaperGeometry.thumbnailHeight
+                x: (carousel.width - width) / 2 + entryIndex * root.carouselStride - root.carouselPosition
 
-            Repeater {
-                model: 2 * WallpaperGeometry.neighborsPerSide + 1
-                delegate: Item {
-                    id: slot
-                    required property int index
-                    readonly property int offset: index - WallpaperGeometry.neighborsPerSide
-                    readonly property var entry: root.results[root.selectedIndex + offset] ?? null
-                    width: WallpaperGeometry.thumbnailWidth
-                    height: WallpaperGeometry.thumbnailHeight
+                Loader {
+                    anchors.fill: parent
+                    active: slot.entry !== null
 
-                    Loader {
-                        anchors.fill: parent
-                        active: slot.entry !== null
+                    sourceComponent: ClippingRectangle {
+                        color: Colors.tileBg
+                        radius: WallpaperGeometry.thumbnailRadius
 
-                        sourceComponent: ClippingRectangle {
-                            color: Colors.tileBg
-                            radius: WallpaperGeometry.thumbnailRadius
+                        Image {
+                            anchors.fill: parent
+                            source: slot.entry?.url ?? ""
+                            sourceSize.width: width * Screen.devicePixelRatio
+                            sourceSize.height: height * Screen.devicePixelRatio
+                            asynchronous: true
+                            fillMode: Image.PreserveAspectCrop
+                        }
 
-                            Image {
-                                anchors.fill: parent
-                                source: slot.entry?.url ?? ""
-                                sourceSize.width: width * Screen.devicePixelRatio
-                                sourceSize.height: height * Screen.devicePixelRatio
-                                asynchronous: true
-                                fillMode: Image.PreserveAspectCrop
-                            }
+                        Rectangle {
+                            anchors.fill: parent
+                            color: Colors.wallpaperOverlay
+                            opacity: slot.distance <= 1
+                                ? slot.distance * Colors.wallpaperAdjacentOverlayOpacity
+                                : Colors.wallpaperAdjacentOverlayOpacity + Math.min(1, slot.distance - 1)
+                                    * (Colors.wallpaperOuterOverlayOpacity - Colors.wallpaperAdjacentOverlayOpacity)
+                        }
 
-                            Rectangle {
-                                anchors.fill: parent
-                                color: Colors.wallpaperOverlay
-                                opacity: slot.offset === 0 ? 0 : Math.abs(slot.offset) === 1
-                                    ? Colors.wallpaperAdjacentOverlayOpacity : Colors.wallpaperOuterOverlayOpacity
-                            }
-
-                            TapHandler {
-                                onTapped: {
-                                    if (slot.offset === 0)
-                                        Services.WallpaperSource.apply(slot.entry);
-                                    else
-                                        root.moveSelection(slot.offset);
-                                }
+                        TapHandler {
+                            onTapped: {
+                                if (slot.entryIndex === root.selectedIndex)
+                                    Services.WallpaperSource.apply(slot.entry);
+                                else
+                                    root.moveSelection(slot.entryIndex - root.selectedIndex);
                             }
                         }
                     }

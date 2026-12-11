@@ -1,6 +1,6 @@
 import QtQuick
 
-// Shared, user-approved spring for surface geometry only.
+// Shared, user-approved spring for geometry in logical pixels.
 SpringAnimation {
     spring: 4
     damping: 0.4
