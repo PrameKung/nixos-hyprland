@@ -214,7 +214,8 @@ scans `~/Pictures/wallpapers` recursively. Set `island.wallpaperDirectory` in
 Type to filter by filename. Use Up and Down or click a thumbnail to select
 it. Left and Right also browse while the search field is empty. Press Enter
 or click the selected thumbnail to apply it to all outputs using `awww`.
-Press Escape to close the picker.
+After the wallpaper is applied, Wallust regenerates the Kitty and Starship
+colors from the same image. Press Escape to close the picker.
 
 ### Power menu
 

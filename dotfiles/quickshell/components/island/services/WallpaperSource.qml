@@ -11,7 +11,7 @@ QtObject {
     property var entries: []
     property string lastAppliedPath: ""
     property string errorMessage: ""
-    readonly property bool applying: setter.running
+    readonly property bool applying: setter.running || paletteGenerator.running
     readonly property bool scanning: scanner.running
 
     function refresh(): void {
@@ -56,7 +56,16 @@ QtObject {
                 return;
             }
             root.lastAppliedPath = command[3];
-            root.applied();
+            paletteGenerator.exec(["wallust", "run", "--", root.lastAppliedPath]);
+        }
+    }
+
+    readonly property Process paletteGenerator: Process {
+        onExited: (code, status) => {
+            if (code === 0 && status === 0)
+                root.applied();
+            else
+                root.errorMessage = "Wallpaper applied, but color generation failed";
         }
     }
 }
