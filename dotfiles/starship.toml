@@ -1,25 +1,26 @@
+# Use terminal palette slots so Kitty can recolor the displayed prompt.
 add_newline = false
 
 format = "$hostname$directory$git_branch$git_status$python$cmd_duration\n$character"
 
 [hostname]
 ssh_only = true
-style = "#a6adc8"
+style = "7"
 format = "[$hostname]($style) "
 
 [directory]
-style = "bold #89b4fa"
+style = "bold 4"
 truncation_length = 3
 truncate_to_repo = false
 format = "[$path]($style) "
 
 [git_branch]
 symbol = ""
-style = "#cba6f7"
+style = "5"
 format = "[$symbol$branch]($style) "
 
 [git_status]
-style = "#fab387"
+style = "3"
 format = "([$all_status$ahead_behind]($style) )"
 conflicted = "!${count} "
 ahead = "⇡${count} "
@@ -33,7 +34,7 @@ renamed = "»${count} "
 deleted = "-${count} "
 
 [python]
-style = "bold #94e2d5"
+style = "bold 6"
 format = '[venv:$virtualenv]($style) '
 detect_extensions = []
 detect_files = []
@@ -41,9 +42,9 @@ detect_folders = []
 
 [cmd_duration]
 min_time = 2000
-style = "#a6adc8"
+style = "7"
 format = "[$duration]($style) "
 
 [character]
-success_symbol = "[❯](bold #94e2d5)"
-error_symbol = "[❯](bold #f38ba8)"
+success_symbol = "[❯](bold 6)"
+error_symbol = "[❯](bold 1)"

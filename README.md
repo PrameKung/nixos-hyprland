@@ -30,7 +30,8 @@ your machine before copying them.
 ## Wallpaper colors
 
 Wallust uses a dark palette with contrast checking. It writes Kitty colors to a
-separate file and generates Starship's prompt configuration with the same layout.
+separate file. Starship uses Kitty's terminal palette slots so the displayed
+prompt changes color as soon as Kitty reloads its palette.
 Install the configuration when ready:
 
 ```sh
@@ -47,15 +48,11 @@ reload. The configured background opacity is 0.85.
 `wallust --skip-sequences run /path/to/wallpaper.jpg` skips Wallust's direct
 terminal updates. Kitty can still pick up the generated file automatically.
 
-The template targets in `dotfiles/wallust/wallust.toml` default to
-`~/.config/kitty/wallust.conf` and `~/.config/starship.toml`. If you use a custom
-`XDG_CONFIG_HOME`, change these targets to absolute paths under that directory.
-If `STARSHIP_CONFIG` is set, use that path for the Starship target instead.
-Edit files in `dotfiles/wallust/templates/` to change generated settings.
-Wallust overwrites the installed Starship config on each run; keep prompt changes
-in its template and update `dotfiles/starship.toml` for the standalone fallback.
-Starship shows the new colors on the next prompt. After reinstalling the fallback
-with `setup.sh`, rerun Wallust to restore wallpaper colors.
+The template target in `dotfiles/wallust/wallust.toml` defaults to
+`~/.config/kitty/wallust.conf`. If you use a custom `XDG_CONFIG_HOME`, set the
+target to an absolute path under that directory. Edit `dotfiles/starship.toml`
+to customize the prompt. After upgrading from the generated Starship config,
+redraw the prompt once to start using live palette colors.
 Hyprland's invisible borders and Quickshell's fixed design colors are unchanged.
 
 ## Command highlighting
