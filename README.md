@@ -39,11 +39,13 @@ Install the configuration when ready:
 wallust run /absolute/path/to/wallpaper.jpg
 ```
 
-Wallust changes terminal colors; it does not set the desktop wallpaper. Use your
-wallpaper tool separately. Newly opened Kitty windows load the generated palette;
-use Kitty's `Ctrl+Shift+F5` to reload its configuration in an existing window.
-Its configured background opacity remains 0.85. To generate files without updating
-running terminals, use `wallust --skip-sequences run /path/to/wallpaper.jpg`.
+Use your wallpaper tool to set the desktop wallpaper. Kitty loads the generated
+palette when it starts. Kitty 0.47 and later also reload their configuration
+automatically when the included palette changes. Use `Ctrl+Shift+F5` for a manual
+reload. The configured background opacity is 0.85.
+
+`wallust --skip-sequences run /path/to/wallpaper.jpg` skips Wallust's direct
+terminal updates. Kitty can still pick up the generated file automatically.
 
 The template targets in `dotfiles/wallust/wallust.toml` default to
 `~/.config/kitty/wallust.conf` and `~/.config/starship.toml`. If you use a custom

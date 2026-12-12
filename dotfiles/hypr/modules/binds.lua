@@ -2,7 +2,7 @@
 local mod = "SUPER"
 
 -- Launch applications
-hl.bind(mod .. " + RETURN", hl.dsp.exec_cmd("kitty"))
+hl.bind(mod .. " + RETURN", hl.dsp.exec_cmd("kitty --single-instance"))
 hl.bind(mod .. " + E", hl.dsp.exec_cmd("uwsm app -- org.gnome.Nautilus.desktop"))
 
 -- Quickshell panels
