@@ -48,8 +48,9 @@ hl.bind(mod .. " + mouse_up", hl.dsp.layout("move +col"))
 hl.gesture({ fingers = 3, direction = "horizontal", action = "scroll_move" })
 
 -- Screenshots
-hl.bind("Print", hl.dsp.exec_cmd("hyprshot -m region --freeze"))
-hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd("hyprshot -m region --freeze"))
+local screenshot = 'mkdir -p "$HOME/Pictures/Screenshots" && hyprshot -m region --freeze -o "$HOME/Pictures/Screenshots"'
+hl.bind("Print", hl.dsp.exec_cmd(screenshot))
+hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd(screenshot))
 
 -- Volume
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 && wpctl set-volume --limit 1.0 @DEFAULT_AUDIO_SINK@ 2%+"), { locked = true, repeating = true })

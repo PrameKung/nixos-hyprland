@@ -3,6 +3,7 @@
   "island": {
     "presentationStyle": "notch",
     "defaultPreset": "clock",
+    "wallpaperDirectory": "/home/pramekung/Pictures/Wallpapers",
     "workspaceDisplayDurationMs": 1000,
     "soundDisplayDurationMs": 1500,
     "brightnessDisplayDurationMs": 1500,
@@ -10,7 +11,7 @@
     "destructiveHoldDurationMs": 700
   },
   "lockScreen": {
-    "wallpaperPath": "/home/pramekung/Pictures/wallpapers/w1.jpg",
+    "wallpaperPath": "/home/pramekung/Pictures/Wallpapers/w1.jpg",
     "passwordMaskDelayMs": 0
   }
 }
