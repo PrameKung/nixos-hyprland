@@ -58,15 +58,15 @@ Hyprland's invisible borders and Quickshell's fixed design colors are unchanged.
 ## Command highlighting
 
 Enable `zsh-syntax-highlighting` in the separate NixOS configuration, then install
-the styles with `./setup.sh zsh`. Replace the existing syntax-highlighting styles
-and plugin-loading block at the end of `~/.zshrc` with:
+the Zsh configuration with `./setup.sh zsh`. This installs `dotfiles/zsh/.zshrc`
+to `~/.zshrc` and the palette-aware styles to `~/.config/zsh/`:
 
 ```zsh
 source "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/syntax-highlighting.zsh"
 ```
 
-Keep this after other widget plugins, including autosuggestions. Open a new shell
-to apply it. Valid commands use terminal green (color2), and unknown commands use
+The startup file loads autosuggestions before the highlighting styles. Open a new
+shell to apply it. Valid commands use terminal green (color2), and unknown commands use
 terminal red (color1) with bold text. Other syntax colors also follow Kitty's
 Wallust palette; no extra generated Zsh file is needed. A grayscale wallpaper
 palette produces grayscale highlighting rather than literal green and red.

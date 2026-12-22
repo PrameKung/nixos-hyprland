@@ -66,6 +66,19 @@ done
 for name in "${selected[@]}"; do
   source="$source_dir/$name"
   destination="$config_dir/$name"
+
+  if [[ "$name" == zsh ]]; then
+    printf '%s/.zshrc -> %s/.zshrc\n' "$source" "$HOME"
+    printf '%s/syntax-highlighting.zsh -> %s/syntax-highlighting.zsh\n' \
+      "$source" "$destination"
+    if ! "$dry_run"; then
+      mkdir -p -- "$destination"
+      cp -- "$source/.zshrc" "$HOME/.zshrc"
+      cp -- "$source/syntax-highlighting.zsh" "$destination/syntax-highlighting.zsh"
+    fi
+    continue
+  fi
+
   printf '%s -> %s\n' "$source" "$destination"
   if "$dry_run"; then
     continue
