@@ -119,7 +119,8 @@ in
     ../../modules/dev/neovim.nix
     ../../modules/dev/platformio.nix
 
-    ../../modules/ai/llama-cpp.nix
+    # ../../modules/ai/llama-cpp.nix
+    ../../modules/ai/strata-cli.nix
 
     ../../modules/virtualisation/docker.nix
     ../../modules/virtualisation/virtualbox.nix
